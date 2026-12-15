@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fsr-config": {
+      "command": "node",
+      "args": ["tools/mcp-server.mjs"]
+    }
+  }
+}
