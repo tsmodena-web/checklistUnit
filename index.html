@@ -994,7 +994,7 @@
       const model=String(data().info?.model||'').trim(), acc=roAccessories(model);
       if(!model) return `<div class="item-guide" id="accList">Pilih <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
       if(!acc) return `<div class="item-guide" id="accList">Daftar aksesori untuk model ${esc(model)} belum tersedia. Periksa kelengkapan sesuai isi box.</div>`;
-      return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>Aksesori</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>List aksesoris</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
     }
     function accessoryPrint() {
       const acc=roAccessories(data().info?.model);
