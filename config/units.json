@@ -9,6 +9,17 @@
       "Riwayat penggantian filter dan alat untuk memeriksa aliran/sumbatan"
     ]
   },
+  "rac": {
+    "label": "Residential Air Conditioner",
+    "icon": "snow2",
+    "modes": ["installation"],
+    "prep": [
+      "TDS meter (acuan ≤ 300 ppm)",
+      "Termometer bila unit memiliki fitur air dingin/panas",
+      "Meteran untuk jarak unit minimal 25 cm di belakang/kanan/kiri",
+      "Riwayat penggantian filter dan alat untuk memeriksa aliran/sumbatan"
+    ]
+  },
   "stove_oven": {
     "label": "Kompor / Oven",
     "icon": "fire",
