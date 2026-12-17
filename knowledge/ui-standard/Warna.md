@@ -6,6 +6,8 @@ tags: [standard, ui/warna]
 ---
 # Warna
 
+> **Diperbarui 2026-12-17:** aksen utama sekarang teal MODENA `#3CC1C9` dengan teks gelap di atasnya; lihat [[K-0004 Aksen teal MODENA]]. Nilai ungu di catatan ini sudah tidak berlaku.
+
 ## Aturan
 - Standar v2 mengikuti Legion Design System Telkom (https://legion.digitaltelkom.id/): primer violet, netral abu Legion, status sukses/peringatan/error/info Legion. Lihat [[K-0003 Standar UI mengikuti Legion]]. Token di `knowledge/_agen/standar-ui-v1.css` (nama blok `standar-ui-v1` tetap).
 - Teks status memakai tingkat 700 (ok #027A48, peringatan #B54708, error #B42318 bila di atas latar lembut); tingkat 600 ok/peringatan (#039855/#DC6803) hanya untuk ikon/penanda karena kontras < 4.5:1. Latar lembut status adalah turunan lokal (Legion tidak memberi nilainya).
