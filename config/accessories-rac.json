@@ -1,0 +1,28 @@
+[
+  {
+    "model": "RO 9115",
+    "items": [
+      ["1/4\" PE pipe (White)",2,"meter"],
+      ["1/4\" PE pipe (Blue)",2,"meter"],
+      ["3/8\" PE pipe (White)",1,"meter"],
+      ["Filter connector",1,"pcs"],
+      ["Stop Keran 1/2\" ke 1/4\"",1,"pcs"],
+      ["Reducing valve",1,"pcs"],
+      ["Bracket",1,"pcs"],
+      ["Screws",2,"pcs"],
+      ["Snap ring",4,"pcs"],
+      ["Sealing ring",1,"pcs"],
+      ["Small sealing plug",1,"pcs"],
+      ["Large sealing plug",1,"pcs"],
+      ["Pipe clamp",1,"pcs"]
+    ]
+  },
+  {
+    "model": "RO 8115",
+    "items": [["1/4\" PE pipe (White)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"]]
+  },
+  {
+    "model": "RO 5110 TEWH",
+    "items": [["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Snap ring",4,"pcs"],["Tray Drip",1,"pcs"]]
+  }
+]

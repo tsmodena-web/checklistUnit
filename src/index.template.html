@@ -750,7 +750,7 @@
     <section aria-label="Pilih pekerjaan"><h2 class="fs-5 mb-2">1. Pilih pekerjaan</h2>
       <div id="activityGrid" class="choice-grid">
         <button class="choice" data-action="select-activity" data-mode="maintenance" aria-pressed="false"><span class="choice-icon"><i class="bi bi-gear" aria-hidden="true"></i></span><strong>Maintenance</strong><span>Pemeriksaan sebelum, tindakan, dan hasil sesudah.</span><span class="choice-meta">Semua tipe unit <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>
-        <button class="choice" data-action="select-activity" data-mode="installation" aria-pressed="false"><span class="choice-icon"><i class="bi bi-tools" aria-hidden="true"></i></span><strong>Instalasi</strong><span>Pemasangan, uji fungsi, dan serah terima.</span><span class="choice-meta">Reverse Osmosis <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>
+        <button class="choice" data-action="select-activity" data-mode="installation" aria-pressed="false"><span class="choice-icon"><i class="bi bi-tools" aria-hidden="true"></i></span><strong>Instalasi</strong><span>Pemasangan, uji fungsi, dan serah terima.</span><span class="choice-meta">Reverse Osmosis · Residential Air Conditioner <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>
         <button class="choice" data-action="select-activity" data-mode="survey" aria-pressed="false"><span class="choice-icon"><i class="bi bi-clipboard2-data" aria-hidden="true"></i></span><strong>Survey lokasi</strong><span>Kondisi air, lokasi, dan kebutuhan material.</span><span class="choice-meta">Reverse Osmosis <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>
       </div>
     </section>
@@ -828,7 +828,12 @@
     const UNIT_META = /*@@UNIT_META@@*/;
     const SURVEY_SECTIONS = /*@@SURVEY_SECTIONS@@*/;
     const SURVEY_TOTAL = SURVEY_SECTIONS.reduce((n,s)=>n+s[1].length,0);
-    const INSTALL_ITEMS = /*@@INSTALL_ITEMS@@*/;
+    // Instalasi: RO memakai config/installation.json; Residential Air Conditioner (rac) memakai salinan terpisah (installation-rac.json).
+    const INSTALL_BY_UNIT = {ro:/*@@INSTALL_ITEMS@@*/, rac:/*@@RAC_INSTALL_ITEMS@@*/};
+    let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
+    // Pekerjaan yang tersedia per tipe unit: field "modes" di config/units.json. Tanpa field: RO = semua, lainnya = Maintenance.
+    const unitModes = id => UNIT_META[id]?.modes || (id==='ro'?['maintenance','installation','survey']:['maintenance']);
+    const usesRoForm = () => unitType==='ro'||unitType==='rac';
     const REPLACEMENT_ACTION = 'Ganti Spare Part / Aksesori';
     const FOLLOW_UP = ['Perbaikan', REPLACEMENT_ACTION, 'Pembersihan', 'Penjelasan', 'Unrepairable'];
     const STANDARD_RO_FILTERS = [
@@ -851,9 +856,22 @@
       ]
     };
     const RO_MODELS = ['RO 9115','RO 8115','RO 8101','RO 5110 TEWH','RO 67 SUV'];
+    const RO_MODEL_KEYS = ['RO9115','RO8115','RO8101','RO5110','RO67SUV'];
+    const RAC_MODELS = /*@@RAC_MODELS@@*/;
+    let ACTIVE_MODELS = RO_MODELS, ACTIVE_MODEL_KEYS = RO_MODEL_KEYS;
     // Kelengkapan aksesori instalasi per model RO (config/accessories.json): [{model, items:[[aksesori, qty, unit]]}]
-    const RO_ACCESSORIES = /*@@RO_ACCESSORIES@@*/;
-    const ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
+    const ACCESSORIES_BY_UNIT = {ro:/*@@RO_ACCESSORIES@@*/, rac:/*@@RAC_ACCESSORIES@@*/};
+    let RO_ACCESSORIES = ACCESSORIES_BY_UNIT.ro;
+    let ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
+    // Pasang sumber data Instalasi sesuai tipe unit (ro / rac). Dipanggil saat tipe unit dipilih.
+    function applyUnitData(id) {
+      const rac=id==='rac';
+      INSTALL_ITEMS=rac?INSTALL_BY_UNIT.rac:INSTALL_BY_UNIT.ro;
+      RO_ACCESSORIES=rac?ACCESSORIES_BY_UNIT.rac:ACCESSORIES_BY_UNIT.ro;
+      ACC_ITEM=INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
+      ACTIVE_MODELS=rac?RAC_MODELS.map(m=>m.label):RO_MODELS;
+      ACTIVE_MODEL_KEYS=rac?RAC_MODELS.map(m=>m.key):RO_MODEL_KEYS;
+    }
     const NG_REASONS = {
       'Keamanan Unit':['Instalasi milik konsumen perlu diperbaiki','Menunggu spare part','Perlu kunjungan ulang'],
       'Instalasi & kondisi Unit':['Perlu penyesuaian lokasi oleh konsumen','Perlu perbaikan instalasi','Perlu kunjungan ulang'],
@@ -959,7 +977,7 @@
     function projectName() { return projectChoice==='regular'?'Regular':((PROJECTS.find(p=>p.id===projectChoice)||{}).label||projectCustom.trim()); }
     function roModelKey(model) {
       const value=String(model||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-      return ['RO9115','RO8115','RO8101','RO5110','RO67SUV'].find(key=>value.startsWith(key))||'';
+      return ACTIVE_MODEL_KEYS.find(key=>value.startsWith(key))||'';
     }
     function roAccessories(model) {
       const key=roModelKey(model);
@@ -986,6 +1004,7 @@
     function buildMaintenanceItems() {
       const model=state[scopeKey('maintenance')]?.info?.model;
       const base=MAINT_CHECKLISTS[unitType];
+      if(!base) return []; // tipe unit tanpa Maintenance (mis. rac)
       const name=projectName().toUpperCase();
       const equipment=projectChoice==='regular'?[]:PROJECT_EQUIPMENT.map((item,i)=>
         [...item.map(value=>value.replaceAll('PAM JAYA',name)),unitType==='ro'?19+i:base.length+i]);
@@ -1032,29 +1051,29 @@
       return `<div class="required-guide"><i class="bi bi-info-circle" aria-hidden="true"></i><span><strong>Pengisian:</strong> Lengkapi item Wajib. Keterangan wajib jika hasil sesudah masih NG. Item Kondisional diisi sesuai kondisi.</span></div>`;
     }
     function renderUnitGrid(query='') {
-      const matches=Object.entries(UNIT_META).filter(([id,v])=>(homeMode==='maintenance'||id==='ro')&&v.label.toLowerCase().includes(query.trim().toLowerCase()));
+      const matches=Object.entries(UNIT_META).filter(([id,v])=>unitModes(id).includes(homeMode)&&v.label.toLowerCase().includes(query.trim().toLowerCase()));
       $('unitGrid').innerHTML=matches.map(([id,v])=>{
         const family=['stove_oven','hood','induction'].includes(id)?'kitchen':['washer','ac','fridge'].includes(id)?'home':'water';
         return `<button class="choice unit-choice" data-action="select-unit" data-unit="${id}" data-family="${family}"><span class="choice-icon"><i class="bi bi-${v.icon}" aria-hidden="true"></i></span>
           <strong>${esc(v.label)}</strong><span>${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model RO':'Pemeriksaan unit'):FORM_META[homeMode]?.subtitle||''}</span>
-          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':INSTALL_ITEMS.length+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
+          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':(INSTALL_BY_UNIT[id]||INSTALL_ITEMS).length+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
       }).join('');
       $('emptyUnits').hidden=matches.length>0;
     }
     function selectActivity(next) {
       if(!['maintenance','installation','survey'].includes(next)) return;
-      homeMode=next; unitType=''; projectChoice='regular'; projectCustom='';
+      homeMode=next; unitType=''; applyUnitData(''); projectChoice='regular'; projectCustom='';
       $('setup').hidden=true; $('unitSection').hidden=false;
       $('unitSearch').value='';
-      $('unitHelp').textContent=next==='maintenance'?'Pilih dari semua tipe unit pada Master Form.':'Master Form menyediakan '+FORM_META[next].title+' untuk Reverse Osmosis.';
+      $('unitHelp').textContent=next==='maintenance'?'Pilih dari semua tipe unit pada Master Form.':'Master Form menyediakan '+FORM_META[next].title+' untuk '+Object.entries(UNIT_META).filter(([id])=>unitModes(id).includes(next)).map(([,v])=>v.label).join(' dan ')+'.';
       document.querySelectorAll('[data-action="select-activity"]').forEach(b=>{const active=b.dataset.mode===next;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
       document.body.dataset.theme=next;
       renderUnitGrid();
       $('unitSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     }
     function selectUnit(next) {
-      if (!homeMode || !UNIT_META[next] || (homeMode!=='maintenance'&&next!=='ro')) return;
-      unitType=next; projectChoice='regular'; projectCustom='';
+      if (!homeMode || !UNIT_META[next] || !unitModes(next).includes(homeMode)) return;
+      unitType=next; applyUnitData(next); projectChoice='regular'; projectCustom='';
       $('customProject').value='';
       $('selectedUnitTitle').textContent=UNIT_META[next].label;
       $('selectedActivityTitle').textContent=FORM_META[homeMode].title;
@@ -1072,7 +1091,7 @@
       if(ready) MAINT_ITEMS=buildMaintenanceItems();
       const note=projectChoice==='regular'?'Regular: checklist mengikuti tipe unit pada Master Form, tanpa kelompok kelengkapan project.':
         !ready?'Isi nama project sesuai WO untuk melanjutkan.':
-        homeMode!=='maintenance'?`${projectName()}: form ${FORM_META[homeMode].title} RO berlaku umum. Nama project tercatat pada form; kelompok Kelengkapan Project hanya muncul pada Maintenance.`:
+        homeMode!=='maintenance'?`${projectName()}: form ${FORM_META[homeMode].title} ${unitType==='rac'?UNIT_META.rac.label:'RO'} berlaku umum. Nama project tercatat pada form; kelompok Kelengkapan Project hanya muncul pada Maintenance.`:
         unitType==='ro'&&projectChoice==='pam_jaya'?'PAM Jaya: Maintenance menampilkan filter sesuai model dan 5 item Kelengkapan PAM Jaya. Survey dan Instalasi memakai form RO umum.':
         `${projectName()}: Maintenance memakai checklist ${UNIT_META[unitType].label} reguler ditambah 5 item Kelengkapan ${projectName()}. Verifikasi standar khusus pada dokumen project bila ada.`;
       $('scopeNote').textContent=note;
@@ -1081,7 +1100,7 @@
     function field(key, label, opts={}) {
       const v = val(data().info,key), wide = opts.wide ? ' wide' : '';
       const missing=validationTarget.key===scopeKey()&&validationTarget.steps.includes(0)&&
-        (key!=='wo'&&!String(data().info[key]||'').trim()||key==='model'&&unitType==='ro'&&!roModelKey(data().info.model));
+        (key!=='wo'&&!String(data().info[key]||'').trim()||key==='model'&&usesRoForm()&&!roModelKey(data().info.model));
       return `<div class="field${wide}${missing?' needs-entry':''}"><label class="form-label" for="f-${key}">${esc(label)}${requirement(key==='wo'?'optional':'required')}</label>${opts.textarea
         ? `<textarea class="form-control" id="f-${key}" data-bind="info" data-key="${key}" placeholder="${esc(opts.placeholder || '')}">${v}</textarea>`
         : opts.select ? `<select class="form-select" id="f-${key}" data-bind="info" data-key="${key}"><option value="" ${!roModelKey(data().info[key])?'selected':''}>Pilih model RO</option>${opts.select.map(model=>`<option value="${esc(model)}" ${roModelKey(data().info[key])===roModelKey(model)?'selected':''}>${esc(model)}</option>`).join('')}</select>`
@@ -1092,10 +1111,10 @@
       return `<div class="info mb-3"><strong>Tipe unit:</strong> ${esc(UNIT_META[unitType].label)} &nbsp;·&nbsp; <strong>Konteks:</strong> ${esc(projectName())}</div>
         <div class="grid">${field('wo','Nomor WO',{placeholder:'Opsional - isi jika tersedia'})}${field('date','Tanggal',{type:'date'})}
         ${field(worker[0],worker[1])}${field('project','Program / project',{readonly:true})}
-        ${field('customer','Nama konsumen / PIC')}${field('model','Model unit',{select:unitType==='ro'?RO_MODELS:null,placeholder:'Ketik model sesuai nameplate / WO'})}
+        ${field('customer','Nama konsumen / PIC')}${field('model','Model unit',{select:usesRoForm()?ACTIVE_MODELS:null,placeholder:'Ketik model sesuai nameplate / WO'})}
         ${field('address','Alamat konsumen',{textarea:true,wide:true})}
         ${field('location','Lokasi unit',{wide:true,placeholder:'Contoh: area lobby / lantai 2'})}
-        </div>${mode==='maintenance'&&unitType==='ro'?'<p id="roModelHelp" class="hint mt-2">'+esc(roModelHelp(data().info.model))+'</p>':unitType==='ro'&&data().info.model&&!roModelKey(data().info.model)?'<p class="hint mt-2">Model tersimpan belum ada di pilihan RO. Pilih ulang model sesuai nameplate / WO.</p>':''}`;
+        </div>${mode==='maintenance'&&unitType==='ro'?'<p id="roModelHelp" class="hint mt-2">'+esc(roModelHelp(data().info.model))+'</p>':usesRoForm()&&data().info.model&&!roModelKey(data().info.model)?'<p class="hint mt-2">Model tersimpan belum ada di pilihan RO. Pilih ulang model sesuai nameplate / WO.</p>':''}`;
     }
     function surveyControl(index, item) {
       const r = data().rows[index] || {}, type = item[3], result = val(r,'result');
@@ -1202,7 +1221,7 @@
           ${noteNeeded?`<label class="field-label mt-2" for="install-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="install-note-${i}" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
             `<details class="note-disclosure" ${c.note?'open':''}><summary><span class="note-open">${c.note?'Lihat catatan':'Tambah catatan'}</span><span class="note-close">Tutup catatan</span></summary><input class="note form-control" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" aria-label="Catatan pemeriksaan ${i+1}" placeholder="Catatan (opsional)"></details>`}</div>`;
       }).join('')}</div></details>`).join('');
-      return {intro:`<h1>Instalasi</h1><p class="muted">Reverse Osmosis · Pemasangan, uji fungsi, dan serah terima.</p>`,panels:[
+      return {intro:`<h1>Instalasi</h1><p class="muted">${esc(UNIT_META[unitType].label)} · Pemasangan, uji fungsi, dan serah terima.</p>`,panels:[
         `${preflight()}${requiredGuide()}${riskNote()}<section class="card"><h2>Informasi service</h2>${infoFields()}${preamble()}</section>`,
         `<div class="section-heading"><div><h2>Pemeriksaan instalasi</h2><p class="hint">Buka kelompok, lalu nilai setiap item.</p></div><span class="count-pill">${inspected}/${INSTALL_ITEMS.length}</span></div>
         <div class="legend"><span class="ok">OK · sesuai</span><span class="ng">NG · ada temuan</span><span>NA · tidak berlaku</span></div>
@@ -1340,7 +1359,7 @@
       const view=mode==='survey'?renderSurvey():mode==='installation'?renderInstallation():renderMaintenance();
       const meta=FORM_META[mode];
       const labels=['Informasi','Pemeriksaan','Konfirmasi'];
-      document.querySelectorAll('.tabs [data-mode]').forEach(b=>{b.hidden=unitType!=='ro'&&b.dataset.mode!=='maintenance'; b.classList.toggle('active',b.dataset.mode===mode);});
+      document.querySelectorAll('.tabs [data-mode]').forEach(b=>{b.hidden=!unitModes(unitType).includes(b.dataset.mode); b.classList.toggle('active',b.dataset.mode===mode);});
       $('contextBar').innerHTML=`<i class="bi bi-${UNIT_META[unitType].icon} me-1" aria-hidden="true"></i><strong>${esc(UNIT_META[unitType].label)}</strong> &nbsp;›&nbsp; ${esc(projectName())} &nbsp;›&nbsp; ${esc(meta.title)}`;
       $('editor').dataset.scope=scopeKey();
       $('editor').dataset.maintenanceModel=mode==='maintenance'&&unitType==='ro'?roModelKey(data().info.model):'';
@@ -1487,7 +1506,7 @@
     function choose(next) {
       if (!['survey','installation','maintenance'].includes(next)) return;
       if(next!==homeMode) return;
-      if (!UNIT_META[unitType] || (unitType!=='ro' && next!=='maintenance')) return;
+      if (!UNIT_META[unitType] || !unitModes(unitType).includes(next)) return;
       if (projectChoice==='other' && !projectCustom.trim()) return;
       MAINT_ITEMS=buildMaintenanceItems();
       mode=next; $('landing').hidden=true; $('workspace').hidden=false;
@@ -1664,8 +1683,8 @@
       const required=[['date','tanggal'],[mode==='survey'?'surveyor':'technician',mode==='survey'?'surveyor':'teknisi'],
         ['project','project'],['customer','konsumen / PIC'],['address','alamat konsumen'],['model','tipe / model unit'],['location','lokasi unit']];
       for (const [k,label] of required) if (!String(f[k]||'').trim()) add(0,'Informasi '+label+' belum diisi.','f-'+k);
-      if(unitType==='ro'&&String(f.model||'').trim()&&!roModelKey(f.model))
-        add(0,/^WE\s*1310/i.test(f.model)?'WE 1310 BGWH bukan Reverse Osmosis. Checklist RO tidak berlaku untuk model ini.':'Model RO belum ada dalam acuan filter. Pilih RO 9115, RO 8115, RO 8101, RO 5110 TEWH, atau RO 67 SUV.','f-model');
+      if(usesRoForm()&&String(f.model||'').trim()&&!roModelKey(f.model))
+        add(0,/^WE\s*1310/i.test(f.model)?'WE 1310 BGWH bukan Reverse Osmosis. Checklist RO tidak berlaku untuk model ini.':'Model RO belum ada dalam acuan filter. Pilih '+(unitType==='rac'?ACTIVE_MODELS.slice(0,-1).join(', ')+(ACTIVE_MODELS.length>1?', atau ':'')+ACTIVE_MODELS.at(-1):'RO 9115, RO 8115, RO 8101, RO 5110 TEWH, atau RO 67 SUV')+'.','f-model');
       if (mode==='survey') {
         SURVEY_SECTIONS[0][1].forEach((item,i)=>{if(!String(data().rows[i]?.result??'').trim()) add(1,'Parameter lokasi / air belum diisi: '+item[0]+'.','survey-item-'+i);});
         SURVEY_SECTIONS.flatMap(section=>section[1]).forEach((item,i)=>{
