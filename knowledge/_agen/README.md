@@ -8,7 +8,7 @@ Bahan siap pakai agar agen Sonnet di evaluasi mingguan tidak menulis ulang brief
 
 ## Isi
 - `brief-agen-aplikasi.md` — brief lengkap agen per aplikasi (aturan K-0001, token standar, tugas a–e, format JSON). Ganti `<minggu>`.
-- `standar-ui-v1.css` — blok `<style id="standar-ui-v1">` yang harus IDENTIK byte-per-byte di ketiga aplikasi. Ubah hanya di sini, lalu salin ke ketiga repo dalam satu putaran.
+- `standar-ui-v1.css` — blok `<style id="standar-ui-v1">` (isi: standar v3 teal MODENA) yang harus IDENTIK byte-per-byte di ketiga aplikasi. Ubah hanya di sini, lalu salin ke ketiga repo dalam satu putaran.
 - `scripts/verify-script.mjs` — `node verify-script.mjs <id> <template-base> <index-base> <template-baru> <index-baru>`: blok `<script>` identik + deepStrictEqual konstanta data. Exit 0 = lulus.
 - `scripts/verify-text-pendingin.py`, `scripts/verify-text-persetujuan.py` — `python3 -I <skrip> <index-base> <index-baru>`: innerText semua layar utama (390 & 1280) + ukuran area output. Baris terakhir `ALL OK`/`ALL True` = lulus.
 - `scripts/capture-fsr.py` — `python3 -I capture-fsr.py <index.html> <out.json> [dir-screenshot]`: tangkap innerText + ukuran output semua layar FSR; jalankan untuk BASE dan baru, lalu bandingkan kedua JSON.

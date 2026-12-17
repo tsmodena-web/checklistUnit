@@ -7,24 +7,27 @@
 - Jangan pernah push ke main atau ke config-system. Perbaikan hanya lewat branch ui-review/<minggu> + PR. Jangan merge PR.
 - Jangan sentuh folder knowledge/ (itu tugas agen lain).
 
-## Standar UI bersama (diambil dari praktik terbaik yang sudah ada; acuan utama Persetujuan Pemasangan)
+## Standar UI bersama v3 — design system "MODENA PPT & Web" ([[K-0004 Aksen teal MODENA]])
+Sumber token: `knowledge/_agen/standar-ui-v1.css` (blok `<style id="standar-ui-v1">`, IDENTIK di ketiga app). Pakai variabel `--ui-*`, jangan menulis hex baru.
 | Kategori | Token |
 |---|---|
-| Warna netral | ink #1f2430, muted #667085, line #e4e7ec, bg #f6f7fb, kartu #fff, border field #d0d5dd |
-| Primer | #7c5cf0, gelap #5b3fd1, lembut #f4f1ff, border #ddd5fb |
-| Status | bahaya #c4321c (latar #fff1ee, border #f3b9ae); waspada teks #7a4a00/latar #fff3d6/border #d99a00; info #1e40af/#e8f0ff/#7ea2f2; STOP #8f1d0e/#ffe7e2/#c4321c; ok #198754 (latar #e8f6ee, border #6fc69a) |
-| Font | Inter, "Segoe UI", system-ui, sans-serif; body 15–16px, line-height 1.5; input minimal 16px |
-| Ukuran teks | h1 22.4px/700, h2 16–17.6px/700, label 14px/600, hint 13px, terkecil ≥12px |
-| Radius | kartu 10px, tombol & field 8px, ikon-tile 9px, pil 999px |
-| Spasi | skala 4/8; gap 12px; padding kartu 16px mobile, 20–22px desktop; gutter 16px; shell 1120px |
-| Bayangan | tidak ada pada kartu |
-| Tombol | primer isi #7c5cf0, teks putih, 600, hover #5b3fd1; tinggi sentuh ≥44px |
-| Field | tinggi 44–48px, border 1px #d0d5dd, radius 8px, font 16px |
-| Kartu | putih, border 1px #e4e7ec, radius 10px |
-| Langkah | segmen #eef0f5 radius 9px; aktif putih, teks #5b3fd1, nomor bulat primer |
-| Fokus | outline 3px primer 35%, offset 2px |
+| Aksen (satu-satunya) | teal `--ui-primary` #3CC1C9; hover `--ui-primary-hover` #8ADADF; tint `--ui-p50` #EFFDFE / `--ui-p100` #D8F3F4; garis tint `--ui-p200` #C5ECEF |
+| Teks di atas teal | `--ui-on-primary` #101828 (gelap, BUKAN putih) |
+| Teks/ikon kecil beraksen | `--ui-primary-ink` #002B35 (teal sebagai warna teks hanya ≥24px) |
+| Netral (Legion) | ink #101828, teks sekunder #475467, caption #667085, garis #EAECF0, border kartu/field #D0D5DD, bg #F9FAFB |
+| Gelap | `--ui-dark` #171717 (ikon-tile brand, sidebar) |
+| Status (Legion) | ok #027A48/#ECFDF3 · warn #B54708/#FFFAEB · danger #D92D20/#FEF3F2 · info #1570EF/#EFF8FF. Selalu berlabel teks; teal tidak dipakai untuk status/level |
+| Font | Inter → system-ui; input minimal 16px; angka tabular |
+| Radius | kontrol 8px, kartu/tile 10px, pill 999px |
+| Bayangan | kartu `--ui-elev-2` (tipis), bar lengket/toast `--ui-elev-3` |
+| Tombol | primer isi teal, teks #101828, 600, hover #8ADADF; tinggi ≥44px (52px bila sudah 52px untuk lapangan) |
+| Field | tinggi 44–48px, border 1px #D0D5DD, radius 8, fokus border #8ADADF + ring `--ui-focus-ring` |
+| Kartu | putih, border 1px #D0D5DD, radius 10, `--ui-elev-2` |
+| Langkah | aktif: latar teal tint + teks `--ui-primary-ink`, nomor bulat isi teal teks gelap |
+| Fokus | outline 2px #101828, offset 2px |
+| Header | putih, garis bawah #EAECF0; ikon-tile brand `--ui-dark` dengan ikon teal |
 | Output | kanvas 1280×1280 px, html2canvas scale 2, jsPDF 240×240 mm — TIDAK disentuh |
-Pengecualian yang diterima: tema warna per mode di FSR (Maintenance hijau, Instalasi oranye, Survey biru); CTA bigcard ungu di beranda Persetujuan.
+Pengecualian yang diterima: identitas mode FSR (Maintenance hijau, Instalasi oranye, Survey biru) hanya sebagai penanda kecil (dot, garis 3px, ikon), tidak untuk tombol atau area besar.
 Catatan standar lengkap: /home/claude/checklistunit/knowledge/ui-standard/*.md (baca saja).
 
 ## Tugas
