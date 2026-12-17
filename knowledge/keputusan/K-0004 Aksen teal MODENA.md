@@ -15,6 +15,7 @@ tags: [decision, ui, ui/warna]
 - Teal sebagai warna teks hanya untuk ≥24px; teks/ikon kecil beraksen memakai `#002B35`.
 - Status dan level risiko memakai warna status Legion dan selalu berlabel teks, bukan teal.
 - Identitas mode FSR (hijau/oranye/biru) hanya sebagai penanda kecil.
+- Header memakai logo resmi MODENA hitam dari design system (v3.1): wordmark 112px di layar lebar, ikon M 32px di layar < 640px. Logo tidak masuk output JPG/PDF.
 
 **Sumber token.** `knowledge/_agen/standar-ui-v1.css` (blok v3, identik di ketiga app). Ringkasan di brief agen.
 

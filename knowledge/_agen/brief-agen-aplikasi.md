@@ -7,7 +7,7 @@
 - Jangan pernah push ke main atau ke config-system. Perbaikan hanya lewat branch ui-review/<minggu> + PR. Jangan merge PR.
 - Jangan sentuh folder knowledge/ (itu tugas agen lain).
 
-## Standar UI bersama v3 — design system "MODENA PPT & Web" ([[K-0004 Aksen teal MODENA]])
+## Standar UI bersama v3.1 — design system "MODENA PPT & Web" ([[K-0004 Aksen teal MODENA]])
 Sumber token: `knowledge/_agen/standar-ui-v1.css` (blok `<style id="standar-ui-v1">`, IDENTIK di ketiga app). Pakai variabel `--ui-*`, jangan menulis hex baru.
 | Kategori | Token |
 |---|---|
@@ -25,7 +25,7 @@ Sumber token: `knowledge/_agen/standar-ui-v1.css` (blok `<style id="standar-ui-v
 | Kartu | putih, border 1px #D0D5DD, radius 10, `--ui-elev-2` |
 | Langkah | aktif: latar teal tint + teks `--ui-primary-ink`, nomor bulat isi teal teks gelap |
 | Fokus | outline 2px #101828, offset 2px |
-| Header | putih, garis bawah #EAECF0; ikon-tile brand `--ui-dark` dengan ikon teal |
+| Header | putih, garis bawah #EAECF0; di kiri logo resmi MODENA hitam (`.ui-logo` / `--ui-logo-wordmark` 112×18px, ikon M `--ui-logo-icon` 32px di <640px), pemisah 1px #EAECF0 setinggi 24px, lalu judul. Logo jangan ditarik, diwarnai, diberi bayangan, atau dimasukkan ke output |
 | Output | kanvas 1280×1280 px, html2canvas scale 2, jsPDF 240×240 mm — TIDAK disentuh |
 Pengecualian yang diterima: identitas mode FSR (Maintenance hijau, Instalasi oranye, Survey biru) hanya sebagai penanda kecil (dot, garis 3px, ikon), tidak untuk tombol atau area besar.
 Catatan standar lengkap: /home/claude/checklistunit/knowledge/ui-standard/*.md (baca saja).
