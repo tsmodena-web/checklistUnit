@@ -9,6 +9,7 @@ export const FILES = {
   checklists: 'config/checklists.json',
   survey: 'config/survey.json',
   installation: 'config/installation.json',
+  accessories: 'config/accessories.json',
   equipment: 'config/equipment.json',
   projects: 'config/projects.json',
   home: 'config/home.json',
@@ -61,7 +62,7 @@ const isStr = (s) => typeof s === 'string' && s.trim().length > 0;
 export function validate(cfg) {
   const errors = [];
   const warnings = [];
-  const { units, checklists, survey, installation, projects, home, equipment } = cfg;
+  const { units, checklists, survey, installation, projects, home, equipment, accessories } = cfg;
 
   if (!units || typeof units !== 'object' || Array.isArray(units)) errors.push('units: harus object {id: {...}}');
   else {
@@ -108,6 +109,31 @@ export function validate(cfg) {
   });
 
   if (!Array.isArray(installation) || !installation.every(isStr) || !installation.length) errors.push('installation: harus array teks, minimal 1');
+  else if (!installation.some((t) => /^Kelengkapan aksesori/i.test(t))) warnings.push('installation: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori RO tidak akan tampil di form');
+
+  // Aksesori RO per model (form Instalasi): [{model, items: [[aksesori, qty, unit], ...]}]
+  const RO_KEYS = ['RO9115', 'RO8115', 'RO8101', 'RO5110', 'RO67SUV'];
+  const roKey = (m) => { const v = String(m || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return RO_KEYS.find((k) => v.startsWith(k)) || ''; };
+  if (!Array.isArray(accessories)) errors.push('accessories: harus array [{model, items}]');
+  else {
+    const seenKeys = new Set();
+    accessories.forEach((a, ai) => {
+      const w = `accessories[${ai}]` + (a && a.model ? ` "${a.model}"` : '');
+      if (!a || !isStr(a.model)) { errors.push(`${w}.model kosong`); return; }
+      const k = roKey(a.model);
+      if (!k) errors.push(`${w}.model harus salah satu model RO di pilihan Model unit (RO 9115, RO 8115, RO 8101, RO 5110 TEWH, RO 67 SUV)`);
+      else if (seenKeys.has(k)) errors.push(`${w}.model duplikat`);
+      else seenKeys.add(k);
+      if (!Array.isArray(a.items) || !a.items.length) { errors.push(`${w}.items minimal 1 aksesori`); return; }
+      a.items.forEach((r, ri) => {
+        const wr = `${w}.items[${ri}]`;
+        if (!Array.isArray(r) || r.length !== 3) { errors.push(`${wr}: harus [aksesori, qty, unit]`); return; }
+        if (!isStr(r[0])) errors.push(`${wr}: nama aksesori kosong`);
+        if (!(Number(r[1]) > 0)) errors.push(`${wr} "${r[0]}": qty harus angka lebih dari 0`);
+        if (!isStr(r[2])) errors.push(`${wr} "${r[0]}": unit kosong`);
+      });
+    });
+  }
 
   if (!Array.isArray(projects)) errors.push('projects: harus array [{id, label}]');
   else {
@@ -222,6 +248,7 @@ export function render(cfg, template) {
     '/*@@UNIT_META@@*/': jsLit(cfg.units),
     '/*@@SURVEY_SECTIONS@@*/': jsLit(cfg.survey),
     '/*@@INSTALL_ITEMS@@*/': jsLit(cfg.installation),
+    '/*@@RO_ACCESSORIES@@*/': jsLit(cfg.accessories.map((a) => ({ model: a.model.trim(), items: a.items.map(([n, q, u]) => [String(n).trim(), Number(q), String(u).trim()]) }))),
     '/*@@PROJECTS@@*/': jsLit(cfg.projects),
     '/*@@PROJECT_EQUIPMENT@@*/': jsLit(cfg.equipment),
     '/*@@RISK_URL@@*/': jsLit((cfg.home.risk && cfg.home.risk.url) || ''),
