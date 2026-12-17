@@ -711,7 +711,19 @@
     .form-control, .form-select { border-radius: 10px; border-color: var(--line); }
     .form-control:focus, .form-select:focus { border-color: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent); }
     @media (max-width: 600px) { .btn-group.status { display: flex; width: 100%; } .btn-group.status > .btn { flex: 1 1 0; min-width: 0; } }
-  </style>
+  
+    /* Aksesori RO instalasi (config/accessories.json) */
+    .acc-list { margin: 10px 0 4px; border: 1px solid var(--ui-gray-300, #D0D5DD); border-radius: var(--ui-r-card, 10px); overflow: hidden; background: #fff; }
+    .acc-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 12px; background: var(--ui-p50, #EFFDFE); border-bottom: 1px solid var(--ui-p200, #C5ECEF); font-weight: 600; color: var(--ui-primary-ink, #002B35); font-size: .875rem; }
+    .acc-head span { font-weight: 500; font-size: .75rem; color: var(--ui-gray-600, #475467); }
+    .acc-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .acc-table th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--ui-gray-500, #667085); background: var(--ui-gray-100, #F2F4F7); padding: 6px 12px; border-bottom: 1.5px solid var(--ui-gray-500, #667085); }
+    .acc-table td { padding: 7px 12px; border-bottom: 1px solid var(--ui-gray-200, #EAECF0); color: var(--ui-gray-900, #101828); }
+    .acc-table tr:last-child td { border-bottom: 0; }
+    .acc-table .num { text-align: right; width: 56px; font-variant-numeric: tabular-nums; }
+    .acc-table td:last-child, .acc-table th:last-child { width: 72px; }
+    .paper .acc-print { margin-top: 4px; font-size: .92em; line-height: 1.45; color: #344054; }
+</style>
 </head>
 <body>
   <header class="top no-print"><div class="brand"><span class="ui-logo" role="img" aria-label="MODENA"></span><span class="brand-sep" aria-hidden="true"></span> Form Service Result<small>MODENA · Technical Support</small></div></header>
@@ -839,6 +851,9 @@
       ]
     };
     const RO_MODELS = ['RO 9115','RO 8115','RO 8101','RO 5110 TEWH','RO 67 SUV'];
+    // Kelengkapan aksesori instalasi per model RO (config/accessories.json): [{model, items:[[aksesori, qty, unit]]}]
+    const RO_ACCESSORIES = /*@@RO_ACCESSORIES@@*/;
+    const ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
     const NG_REASONS = {
       'Keamanan Unit':['Instalasi milik konsumen perlu diperbaiki','Menunggu spare part','Perlu kunjungan ulang'],
       'Instalasi & kondisi Unit':['Perlu penyesuaian lokasi oleh konsumen','Perlu perbaikan instalasi','Perlu kunjungan ulang'],
@@ -945,6 +960,20 @@
     function roModelKey(model) {
       const value=String(model||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       return ['RO9115','RO8115','RO8101','RO5110','RO67SUV'].find(key=>value.startsWith(key))||'';
+    }
+    function roAccessories(model) {
+      const key=roModelKey(model);
+      return key ? (RO_ACCESSORIES.find(a=>roModelKey(a.model)===key)||null) : null;
+    }
+    function accessoryBlock() {
+      const model=String(data().info?.model||'').trim(), acc=roAccessories(model);
+      if(!model) return `<div class="item-guide" id="accList">Pilih <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
+      if(!acc) return `<div class="item-guide" id="accList">Daftar aksesori untuk model ${esc(model)} belum tersedia. Periksa kelengkapan sesuai isi box.</div>`;
+      return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>List aksesoris</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    function accessoryPrint() {
+      const acc=roAccessories(data().info?.model);
+      return acc ? `<div class="acc-print"><b>Aksesori ${esc(acc.model)}:</b> ${acc.items.map(([n,q,u])=>`${esc(n)} (${esc(String(q))} ${esc(u)})`).join(' · ')}</div>` : '';
     }
     function roModelHelp(model) {
       const key=roModelKey(model);
@@ -1167,6 +1196,7 @@
         const i=start+n, c=data().checks[i] || {}, noteNeeded=['NG','NA'].includes(c.status);
         return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="install-item-${i}" tabindex="-1"><div class="item-title">${i+1}. ${esc(INSTALL_ITEMS[i])}${requirement('required')}</div>
           ${[3,22].includes(i)?tdsField(i,c):''}
+          ${i===ACC_ITEM?accessoryBlock():''}
           ${i===5?'<div class="item-guide">Ukur dengan multimeter jika berwenang; 220 V ±10% setara 198-242 V.</div>':''}
           <div class="btn-group status" role="radiogroup" aria-label="Pemeriksaan ${i+1}">${['OK','NG','NA'].map(choice=>`<input class="btn-check" type="radio" id="install-${i}-${choice}" name="install-${i}" value="${choice}" data-bind="install" data-index="${i}" data-prop="status" ${[3,22].includes(i)?'disabled':''} ${c.status===choice?'checked':''}><label class="btn btn-outline-secondary" for="install-${i}-${choice}">${choice}</label>`).join('')}</div>
           ${noteNeeded?`<label class="field-label mt-2" for="install-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="install-note-${i}" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
@@ -1500,7 +1530,7 @@
       const t=e.target, bind=t.dataset.bind, key=t.dataset.key, i=t.dataset.index, prop=t.dataset.prop;
       if (!bind) return;
       if(e.type==='input'&&(t.type==='radio'||t.type==='checkbox')) return;
-      if (bind==='info') { if(key==='model'&&mode==='maintenance'&&unitType==='ro') updateRoModel(t.value); else data().info[key]=t.value; if ($('preamblePreview')) $('preamblePreview').outerHTML=preamble(); }
+      if (bind==='info') { if(key==='model'&&mode==='maintenance'&&unitType==='ro') updateRoModel(t.value); else data().info[key]=t.value; if ($('preamblePreview')) $('preamblePreview').outerHTML=preamble(); if(key==='model'&&mode==='installation'&&$('accList')) $('accList').outerHTML=accessoryBlock(); }
       if (bind==='notes') data().notes=t.value;
       if (bind==='objection') data().objection=t.value;
       if (bind==='survey') {
@@ -1615,7 +1645,7 @@
     }
     function installationPrint() {
       const rows=INSTALL_ITEMS.map((_,i)=>{const item=INSTALL_ITEMS[i], c=data().checks[i]||{};
-        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
+        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}${i===ACC_ITEM?accessoryPrint():''}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
       const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length;
       return `<h2>Checklist pemeriksaan instalasi</h2><table class="installation-table"><thead><tr><th style="width:7%">No.</th><th>Pemeriksaan</th><th style="width:10%">Hasil</th><th style="width:24%">Catatan</th></tr></thead><tbody>${rows}</tbody></table>
         ${ng?`<p class="ng">${ng} item NG tercatat. Periksa catatan dan tindak lanjut sebelum serah terima.</p>`:''}
