@@ -708,7 +708,19 @@
     .form-control, .form-select { border-radius: 10px; border-color: var(--line); }
     .form-control:focus, .form-select:focus { border-color: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent); }
     @media (max-width: 600px) { .btn-group.status { display: flex; width: 100%; } .btn-group.status > .btn { flex: 1 1 0; min-width: 0; } }
-  </style>
+  
+    /* Aksesori RO instalasi (config/accessories.json) */
+    .acc-list { margin: 10px 0 4px; border: 1px solid var(--ui-gray-300, #D0D5DD); border-radius: var(--ui-r-card, 10px); overflow: hidden; background: #fff; }
+    .acc-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 12px; background: var(--ui-p50, #EFFDFE); border-bottom: 1px solid var(--ui-p200, #C5ECEF); font-weight: 600; color: var(--ui-primary-ink, #002B35); font-size: .875rem; }
+    .acc-head span { font-weight: 500; font-size: .75rem; color: var(--ui-gray-600, #475467); }
+    .acc-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .acc-table th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--ui-gray-500, #667085); background: var(--ui-gray-100, #F2F4F7); padding: 6px 12px; border-bottom: 1.5px solid var(--ui-gray-500, #667085); }
+    .acc-table td { padding: 7px 12px; border-bottom: 1px solid var(--ui-gray-200, #EAECF0); color: var(--ui-gray-900, #101828); }
+    .acc-table tr:last-child td { border-bottom: 0; }
+    .acc-table .num { text-align: right; width: 56px; font-variant-numeric: tabular-nums; }
+    .acc-table td:last-child, .acc-table th:last-child { width: 72px; }
+    .paper .acc-print { margin-top: 4px; font-size: .92em; line-height: 1.45; color: #344054; }
+</style>
 </head>
 <body>
   <header class="top no-print"><div class="brand"><span class="ui-logo" role="img" aria-label="MODENA"></span><span class="brand-sep" aria-hidden="true"></span> Form Service Result<small>MODENA · Technical Support</small></div></header>
@@ -841,7 +853,7 @@
     const UNIT_META = {"ro":{"label":"Reverse Osmosis","icon":"droplet-half","prep":["TDS meter (acuan ≤ 300 ppm)","Termometer bila unit memiliki fitur air dingin/panas","Meteran untuk jarak unit minimal 25 cm di belakang/kanan/kiri","Riwayat penggantian filter dan alat untuk memeriksa aliran/sumbatan"]},"stove_oven":{"label":"Kompor / Oven","icon":"fire","prep":["Alat pemeriksaan kebocoran gas sesuai SOP","Meteran untuk jarak dan ventilasi","Alat ukur kelistrikan/baterai bila fitur terkait"]},"dispenser":{"label":"Dispenser","icon":"cup-straw","prep":["Termometer untuk air panas/dingin","Alat pemeriksaan sambungan dan kebocoran air","Acuan tekanan bila unit menggunakan suplai RO"]},"water_heater":{"label":"Water Heater","icon":"thermometer-half","prep":["Alat pemeriksaan gas atau listrik sesuai tipe unit","Termometer untuk suhu air panas","Meteran dan alat pemeriksaan sambungan air"]},"fridge":{"label":"Kulkas / Showcase","icon":"snow","prep":["Termometer freezer/chiller","Meteran untuk jarak dan sirkulasi","Alat pemeriksaan kelistrikan sesuai SOP"]},"hood":{"label":"Cooker Hood","icon":"wind","prep":["Meteran untuk jarak hood ke kompor","Alat pemeriksaan filter dan saluran ducting","Alat pemeriksaan kelistrikan sesuai SOP"]},"washer":{"label":"Washing / Dryer","icon":"water","prep":["Alat pemeriksaan sambungan air dan drainase","Meteran dan alat cek kerataan unit","Alat pemeriksaan grounding sesuai SOP"]},"induction":{"label":"Kompor Induksi","icon":"lightning-charge","prep":["Alat pemeriksaan listrik dan MCB sesuai SOP","Meteran untuk jarak dan sirkulasi","Peralatan uji fungsi zona masak yang sesuai"]},"ac":{"label":"Air Conditioning","icon":"fan","prep":["Termometer suhu udara keluar","Alat ukur tekanan refrigeran sesuai spesifikasi unit","Alat pemeriksaan listrik dan drainase sesuai SOP"]}};
     const SURVEY_SECTIONS = [["Kondisi lokasi & air",[["Sumber Air Baku","PAM","-","select",["PAM","Air Tanah","Campuran"]],["Penampungan","-","-","select",["Toren","GWT","Tidak ada"]],["Kondisi Penampungan","Bersih","-","select",["Bersih","Kotor","Tidak dapat diperiksa"]],["Lokasi Air Tanah / GWT","Bebas dari pencemaran air","-","select",["Pemukiman","Pantai","Industri","Tidak berlaku"]],["Tekanan","1 ~ 3","bar","number"],["pH","6.5 - 7.5","pH","number"],["Total Dissolve Solid (TDS)","<500","ppm","number"]]],["Filter tambahan",[["Alkaline Booster","konektor 1/4\"","pcs","quantity"],["Sediment","konektor 1/4\"","pcs","quantity"],["Pipa RO","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"]]],["Instalasi RO",[["Konektor Kran RO","1/2\" to 1/4\"","inch","yesno"],["Pipa RO (In & Out)","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"],["Pipa Drain RO (Khusus RO 9115)","3/8\"","meter","quantity"],["Plug PVC","1/2\"","pcs","quantity"]]],["Instalasi listrik",[["Stop Kontak","Single","pcs","quantity"],["Kabel","3 x 1.5 mm","meter","quantity"]]],["Plumbing",[["Pipa PVC","1/2\"","meter","quantity"],["Sock \"T\" PVC","1/2\"","pcs","quantity"],["Sock \"L\" PVC","1/2\"","pcs","quantity"],["Sock PVC","1/2\"","pcs","quantity"],["Sock \"L\" Drat Dalam PVC","1/2\"","pcs","quantity"],["Sock PVC Drat Dalam","1/2\"","pcs","quantity"],["Dop PVC","1/2\"","pcs","quantity"],["Lem PVC","Tube","pcs","quantity"],["Clamp Pipa PVC","1/2\"","pcs","quantity"]]],["Material tambahan",[["Pelindung Pipa RO (Conduit)","20 mm","meter","quantity"],["Clip Conduit","20 mm","pcs","quantity"],["Elbow Conduit","20 mm","pcs","quantity"],["Sock Conduit","20 mm","pcs","quantity"]]],["Pekerjaan sipil",[["Bobok Titik","Tembus dinding","titik","quantity"],["Bobok Panjang","Jalur tanam pipa / kabel","meter","quantity"],["Pelubangan Plafon","Jalur pipa / kabel","titik","quantity"]]]];
     const SURVEY_TOTAL = SURVEY_SECTIONS.reduce((n,s)=>n+s[1].length,0);
-    const INSTALL_ITEMS = ["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori: Selang 2 m, kepala Flushing, tray Drip, Stop Keran (RO 9115)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"];
+    const INSTALL_ITEMS = ["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"];
     const REPLACEMENT_ACTION = 'Ganti Spare Part / Aksesori';
     const FOLLOW_UP = ['Perbaikan', REPLACEMENT_ACTION, 'Pembersihan', 'Penjelasan', 'Unrepairable'];
     const STANDARD_RO_FILTERS = [
@@ -864,6 +876,9 @@
       ]
     };
     const RO_MODELS = ['RO 9115','RO 8115','RO 8101','RO 5110 TEWH','RO 67 SUV'];
+    // Kelengkapan aksesori instalasi per model RO (config/accessories.json): [{model, items:[[aksesori, qty, unit]]}]
+    const RO_ACCESSORIES = [{"model":"RO 9115","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["3/8\" PE pipe (White)",1,"meter"],["Filter connector",1,"pcs"],["Stop Keran 1/2\" ke 1/4\"",1,"pcs"],["Reducing valve",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"],["Sealing ring",1,"pcs"],["Small sealing plug",1,"pcs"],["Large sealing plug",1,"pcs"],["Pipe clamp",1,"pcs"]]},{"model":"RO 8115","items":[["1/4\" PE pipe (White)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"]]},{"model":"RO 5110 TEWH","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Snap ring",4,"pcs"],["Tray Drip",1,"pcs"]]}];
+    const ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
     const NG_REASONS = {
       'Keamanan Unit':['Instalasi milik konsumen perlu diperbaiki','Menunggu spare part','Perlu kunjungan ulang'],
       'Instalasi & kondisi Unit':['Perlu penyesuaian lokasi oleh konsumen','Perlu perbaikan instalasi','Perlu kunjungan ulang'],
@@ -970,6 +985,20 @@
     function roModelKey(model) {
       const value=String(model||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       return ['RO9115','RO8115','RO8101','RO5110','RO67SUV'].find(key=>value.startsWith(key))||'';
+    }
+    function roAccessories(model) {
+      const key=roModelKey(model);
+      return key ? (RO_ACCESSORIES.find(a=>roModelKey(a.model)===key)||null) : null;
+    }
+    function accessoryBlock() {
+      const model=String(data().info?.model||'').trim(), acc=roAccessories(model);
+      if(!model) return `<div class="item-guide" id="accList">Pilih <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
+      if(!acc) return `<div class="item-guide" id="accList">Daftar aksesori untuk model ${esc(model)} belum tersedia. Periksa kelengkapan sesuai isi box.</div>`;
+      return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>Aksesori</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    function accessoryPrint() {
+      const acc=roAccessories(data().info?.model);
+      return acc ? `<div class="acc-print"><b>Aksesori ${esc(acc.model)}:</b> ${acc.items.map(([n,q,u])=>`${esc(n)} (${esc(String(q))} ${esc(u)})`).join(' · ')}</div>` : '';
     }
     function roModelHelp(model) {
       const key=roModelKey(model);
@@ -1192,6 +1221,7 @@
         const i=start+n, c=data().checks[i] || {}, noteNeeded=['NG','NA'].includes(c.status);
         return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="install-item-${i}" tabindex="-1"><div class="item-title">${i+1}. ${esc(INSTALL_ITEMS[i])}${requirement('required')}</div>
           ${[3,22].includes(i)?tdsField(i,c):''}
+          ${i===ACC_ITEM?accessoryBlock():''}
           ${i===5?'<div class="item-guide">Ukur dengan multimeter jika berwenang; 220 V ±10% setara 198-242 V.</div>':''}
           <div class="btn-group status" role="radiogroup" aria-label="Pemeriksaan ${i+1}">${['OK','NG','NA'].map(choice=>`<input class="btn-check" type="radio" id="install-${i}-${choice}" name="install-${i}" value="${choice}" data-bind="install" data-index="${i}" data-prop="status" ${[3,22].includes(i)?'disabled':''} ${c.status===choice?'checked':''}><label class="btn btn-outline-secondary" for="install-${i}-${choice}">${choice}</label>`).join('')}</div>
           ${noteNeeded?`<label class="field-label mt-2" for="install-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="install-note-${i}" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
@@ -1525,7 +1555,7 @@
       const t=e.target, bind=t.dataset.bind, key=t.dataset.key, i=t.dataset.index, prop=t.dataset.prop;
       if (!bind) return;
       if(e.type==='input'&&(t.type==='radio'||t.type==='checkbox')) return;
-      if (bind==='info') { if(key==='model'&&mode==='maintenance'&&unitType==='ro') updateRoModel(t.value); else data().info[key]=t.value; if ($('preamblePreview')) $('preamblePreview').outerHTML=preamble(); }
+      if (bind==='info') { if(key==='model'&&mode==='maintenance'&&unitType==='ro') updateRoModel(t.value); else data().info[key]=t.value; if ($('preamblePreview')) $('preamblePreview').outerHTML=preamble(); if(key==='model'&&mode==='installation'&&$('accList')) $('accList').outerHTML=accessoryBlock(); }
       if (bind==='notes') data().notes=t.value;
       if (bind==='objection') data().objection=t.value;
       if (bind==='survey') {
@@ -1640,7 +1670,7 @@
     }
     function installationPrint() {
       const rows=INSTALL_ITEMS.map((_,i)=>{const item=INSTALL_ITEMS[i], c=data().checks[i]||{};
-        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
+        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}${i===ACC_ITEM?accessoryPrint():''}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
       const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length;
       return `<h2>Checklist pemeriksaan instalasi</h2><table class="installation-table"><thead><tr><th style="width:7%">No.</th><th>Pemeriksaan</th><th style="width:10%">Hasil</th><th style="width:24%">Catatan</th></tr></thead><tbody>${rows}</tbody></table>
         ${ng?`<p class="ng">${ng} item NG tercatat. Periksa catatan dan tindak lanjut sebelum serah terima.</p>`:''}

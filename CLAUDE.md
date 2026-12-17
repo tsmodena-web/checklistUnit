@@ -5,7 +5,7 @@ Form web statis MODENA Technical Support. `index.html` dibangun dari config JSON
 ## Peta repo
 | Path | Isi |
 | --- | --- |
-| `config/*.json` | Data form: units, checklists, equipment, projects, survey, installation, home. Yang biasa diedit |
+| `config/*.json` | Data form: units, checklists, equipment, projects, survey, installation, accessories (aksesori RO per model untuk Instalasi), home. Yang biasa diedit |
 | `src/` | Template aplikasi |
 | `tools/build.mjs`, `tools/lib.mjs` | Validasi + build `index.html` |
 | `tools/mcp-server.mjs` | MCP server `fsr-config` (lihat bawah) |
