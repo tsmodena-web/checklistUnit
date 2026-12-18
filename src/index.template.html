@@ -1103,7 +1103,7 @@
         (key!=='wo'&&!String(data().info[key]||'').trim()||key==='model'&&usesRoForm()&&!roModelKey(data().info.model));
       return `<div class="field${wide}${missing?' needs-entry':''}"><label class="form-label" for="f-${key}">${esc(label)}${requirement(key==='wo'?'optional':'required')}</label>${opts.textarea
         ? `<textarea class="form-control" id="f-${key}" data-bind="info" data-key="${key}" placeholder="${esc(opts.placeholder || '')}">${v}</textarea>`
-        : opts.select ? `<select class="form-select" id="f-${key}" data-bind="info" data-key="${key}"><option value="" ${!roModelKey(data().info[key])?'selected':''}>${unitType==='rac'?'Pilih model unit':'Pilih model RO'}</option>${opts.select.map(model=>`<option value="${esc(model)}" ${roModelKey(data().info[key])===roModelKey(model)?'selected':''}>${esc(model)}</option>`).join('')}</select>`
+        : opts.select ? `<select class="form-select" id="f-${key}" data-bind="info" data-key="${key}"><option value="" ${!roModelKey(data().info[key])?'selected':''}>${unitType==='rac'?'Pilih model RA':'Pilih model RO'}</option>${opts.select.map(model=>`<option value="${esc(model)}" ${roModelKey(data().info[key])===roModelKey(model)?'selected':''}>${esc(model)}</option>`).join('')}</select>`
         : `<input class="form-control" id="f-${key}" data-bind="info" data-key="${key}" type="${opts.type || 'text'}" value="${v}" placeholder="${esc(opts.placeholder || '')}" ${opts.readonly?'readonly':''}>`}</div>`;
     }
     function infoFields() {
