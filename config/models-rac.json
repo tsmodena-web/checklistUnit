@@ -1,7 +1,5 @@
 [
-  {"label": "RO 9115", "key": "RO9115"},
-  {"label": "RO 8115", "key": "RO8115"},
-  {"label": "RO 8101", "key": "RO8101"},
-  {"label": "RO 5110 TEWH", "key": "RO5110"},
-  {"label": "RO 67 SUV", "key": "RO67SUV"}
+  {"label": "RA 05", "key": "RA05"},
+  {"label": "RA 09", "key": "RA09"},
+  {"label": "RA 12", "key": "RA12"}
 ]
