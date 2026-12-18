@@ -1095,7 +1095,7 @@
         unitType==='ro'&&projectChoice==='pam_jaya'?'PAM Jaya: Maintenance menampilkan filter sesuai model dan 5 item Kelengkapan PAM Jaya. Survey dan Instalasi memakai form RO umum.':
         `${projectName()}: Maintenance memakai checklist ${UNIT_META[unitType].label} reguler ditambah 5 item Kelengkapan ${projectName()}. Verifikasi standar khusus pada dokumen project bila ada.`;
       $('scopeNote').textContent=note;
-      $('modeGrid').innerHTML=`<button class="btn btn-outline-secondary" data-action="choose" data-mode="${homeMode}" ${ready?'':'disabled'}><span><i class="bi bi-${FORM_META[homeMode].icon} me-2" aria-hidden="true"></i>Mulai form ${esc(FORM_META[homeMode].title)}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>`;
+      { const html=`<button class="btn btn-outline-secondary" data-action="choose" data-mode="${homeMode}" ${ready?'':'disabled'}><span><i class="bi bi-${FORM_META[homeMode].icon} me-2" aria-hidden="true"></i>Mulai form ${esc(FORM_META[homeMode].title)}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>`; if($('modeGrid').dataset.html!==html){ $('modeGrid').innerHTML=html; $('modeGrid').dataset.html=html; } }
     }
     function field(key, label, opts={}) {
       const v = val(data().info,key), wide = opts.wide ? ' wide' : '';
