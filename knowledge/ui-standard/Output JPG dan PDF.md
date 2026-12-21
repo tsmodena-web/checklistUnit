@@ -1,7 +1,7 @@
 ---
 type: standard
 area: output
-updated: 2026-11-20
+updated: 2026-12-21
 tags: [standard, ux/output]
 ---
 # Output JPG dan PDF
@@ -24,6 +24,10 @@ tags: [standard, ux/output]
 - [[Form Service Result]]: html2canvas + jsPDF dimuat dari CDN saat ekspor; `@media print` ada 2 versi (A4 portrait dan 1280px).
 - [[Checklist Unit Pendingin]]: kanvas 1280x1280 (`.paper-general/.paper-body`), html2canvas dari CDN.
 - [[Persetujuan Pemasangan]]: output 1:1 JPG/PDF; cetak 1280px; tanda tangan canvas 1200x420.
+
+## Catatan v3.2 (2026-12-17)
+- Output 1:1: kanvas 1280x1280 dengan margin seragam 56px di keempat sisi (`--ui-out-size`, `--ui-out-margin`, `--ui-out-gap` 16px); isi diskalakan otomatis agar muat.
+- Logo output memakai `.ui-out-logo` (150 x 24px, token `--ui-out-logo-w/h`).
 
 Terkait: [[Form Service Result]], [[Aplikasi]]
 

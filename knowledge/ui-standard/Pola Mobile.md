@@ -1,7 +1,7 @@
 ---
 type: standard
 area: pola
-updated: 2026-11-20
+updated: 2026-12-21
 tags: [standard, ux/mobile]
 ---
 # Pola Mobile
@@ -24,6 +24,9 @@ tags: [standard, ux/mobile]
 - [[Form Service Result]]: lolos; sticky header di desktop, statis di mobile; daftar unit panjang tanpa pencarian lengket.
 - [[Checklist Unit Pendingin]]: bar "Langkah x dari 3" mengambang menutup field (overlap konten pada screenshot step1); tombol aksi atas (Ganti Form/Simpan Draft/Reset) berderet rapat di atas stepper.
 - [[Persetujuan Pemasangan]]: lengket konteks + "Lanjut" bar bawah; juga menutup sebagian konten saat full-page.
+
+## Catatan v3.2 (2026-12-17)
+- `.ui-appnav`: bilah navigasi antar-aplikasi berupa pil yang bisa digeser horizontal (tanpa scrollbar), tinggi target 36px, halaman aktif ditandai `aria-current=page`; gutter memakai `--ui-gutter`.
 
 Terkait: [[Tombol]], [[Indikator Langkah]]
 

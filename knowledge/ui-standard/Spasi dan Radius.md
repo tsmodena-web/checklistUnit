@@ -1,7 +1,7 @@
 ---
 type: standard
 area: spasi
-updated: 2026-11-24
+updated: 2026-12-21
 tags: [standard, ui/spasi]
 ---
 # Spasi dan Radius
@@ -28,6 +28,9 @@ tags: [standard, ui/spasi]
 - [[Form Service Result]]: kartu 12px, tombol 8px (v2); 6px sisa di CSS dasar (dioverride).
 - [[Checklist Unit Pendingin]]: menyimpang dari v2: radius 20px kartu, 18px tile, 12px field, 11px tombol, 14px stepper; bayangan 0 8px 30px; padding 22 sampai 26px; border-top 4px biru pada pilihan.
 - [[Persetujuan Pemasangan]]: acuan struktur; radius v1 10px/8px perlu naik ke 12px/8px.
+
+## Catatan v3.2 (2026-12-17)
+- Token skala jarak `--ui-s-*` (1=4px, 2=8px, 3=12px, 4=16px, 5=20px, 6=24px, 8=32px, 10=40px, 12=48px) dan `--ui-gutter` (16px) kini ada di kit; pakai token ini, bukan angka piksel baru.
 
 Terkait: [[Kartu dan Panel]], [[Tombol]]
 

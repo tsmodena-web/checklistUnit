@@ -21,3 +21,5 @@ tags: [finding, app/fsr, ux/aksesibilitas, status/terbuka]
 **Status.** Terbuka; tidak diperbaiki otomatis (butuh aset/JS/teks/keputusan desain).
 
 Terkait: [[Form Service Result]] · [[Evaluasi UI]] · [[2026-W47]]
+
+Diamati lagi: [[2026-W52]]

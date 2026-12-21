@@ -21,3 +21,5 @@ tags: [finding, app/persetujuan, ux/mobile, status/di-pr]
 **Status.** Diperbaiki di PR: https://github.com/tsmodena-web/PersetujuanPemasangan/pull/3
 
 Terkait: [[Persetujuan Pemasangan]] · [[Evaluasi UI]] · [[2026-W48]]
+
+Diamati lagi: [[2026-W52]]

@@ -21,3 +21,5 @@ tags: [finding, app/pendingin, ui/komponen, status/terbuka]
 **Status.** Terbuka; tidak diperbaiki otomatis (butuh aset/JS/teks/keputusan desain).
 
 Terkait: [[Checklist Unit Pendingin]] · [[Evaluasi UI]] · [[2026-W47]]
+
+Diamati lagi: [[2026-W52]]

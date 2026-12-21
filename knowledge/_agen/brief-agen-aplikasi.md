@@ -7,7 +7,7 @@
 - Jangan pernah push ke main atau ke config-system. Perbaikan hanya lewat branch ui-review/<minggu> + PR. Jangan merge PR.
 - Jangan sentuh folder knowledge/ (itu tugas agen lain).
 
-## Standar UI bersama v3.1 — design system "MODENA PPT & Web" ([[K-0004 Aksen teal MODENA]])
+## Standar UI bersama v3.2 — design system "MODENA PPT & Web" ([[K-0004 Aksen teal MODENA]])
 Sumber token: `knowledge/_agen/standar-ui-v1.css` (blok `<style id="standar-ui-v1">`, IDENTIK di ketiga app). Pakai variabel `--ui-*`, jangan menulis hex baru.
 | Kategori | Token |
 |---|---|
