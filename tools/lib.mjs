@@ -14,6 +14,7 @@ export const FILES = {
   accessoriesRac: 'config/accessories-rac.json',
   modelsRac: 'config/models-rac.json',
   readinessRac: 'config/readiness-rac.json',
+  productRac: 'config/product-rac.json',
   equipment: 'config/equipment.json',
   projects: 'config/projects.json',
   home: 'config/home.json',
@@ -89,7 +90,7 @@ function validateAccessories(accessories, name, keys, modelList, errors) {
 export function validate(cfg) {
   const errors = [];
   const warnings = [];
-  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac } = cfg;
+  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac, productRac } = cfg;
 
   if (!units || typeof units !== 'object' || Array.isArray(units)) errors.push('units: harus object {id: {...}}');
   else {
@@ -146,11 +147,18 @@ export function validate(cfg) {
   // Tipe unit Residential Air Conditioner (rac): salinan terpisah dari RO untuk Instalasi.
   if (units && units.rac && !(Array.isArray(units.rac.modes) && units.rac.modes.includes('installation'))) errors.push('units.rac.modes harus memuat "installation"');
   if (!Array.isArray(installationRac) || !installationRac.every(isStr) || !installationRac.length) errors.push('installation-rac: harus array teks, minimal 1');
-  else if (!installationRac.some((t) => /^Kelengkapan aksesori/i.test(t))) warnings.push('installation-rac: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form');
-  // Kesiapan Lokasi (rac): item dengan pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
-  if (!Array.isArray(readinessRac) || !readinessRac.length) errors.push('readiness-rac: harus array [{text, desc?, options}], minimal 1');
-  else readinessRac.forEach((r, i) => {
-    const w = `readiness-rac[${i}]` + (r && r.text ? ` "${r.text}"` : '');
+  else {
+    // Logika instalasi mencari item ini lewat teks (bukan indeks tetap): TDS air masuk/keluaran dan panduan tegangan.
+    const tds = installationRac.filter((t) => /^Nilai TDS/.test(t)).length;
+    if (tds !== 2) errors.push(`installation-rac: harus ada tepat 2 item yang diawali "Nilai TDS" (air masuk dan keluaran), ditemukan ${tds}`);
+    if (!installationRac.some((t) => /^Stop kontak/.test(t))) warnings.push('installation-rac: tidak ada item yang diawali "Stop kontak", panduan tegangan tidak akan tampil');
+  }
+  // Kelompok dengan pilihan jawaban sendiri (rac): Kesiapan Lokasi (K) dan Kelengkapan dan Kondisi Produk (P).
+  // Pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
+  const validateChoiceGroup = (list, name) => {
+  if (!Array.isArray(list) || !list.length) errors.push(`${name}: harus array [{text, desc?, options}], minimal 1`);
+  else list.forEach((r, i) => {
+    const w = `${name}[${i}]` + (r && r.text ? ` "${r.text}"` : '');
     if (!r || typeof r !== 'object' || Array.isArray(r)) { errors.push(`${w}: harus object {text, desc?, options}`); return; }
     if (!isStr(r.text)) errors.push(`${w}.text kosong`);
     if (r.desc !== undefined && typeof r.desc !== 'string') errors.push(`${w}.desc harus teks (opsional)`);
@@ -161,6 +169,11 @@ export function validate(cfg) {
       if (o[2].trim() !== 'N/A') errors.push(`${w}.options pilihan ke-3 harus "N/A"`);
     }
   });
+  };
+  validateChoiceGroup(readinessRac, 'readiness-rac');
+  validateChoiceGroup(productRac, 'product-rac');
+  // Tabel aksesori rac menempel pada item "Kelengkapan aksesori" di product-rac.
+  if (Array.isArray(productRac) && !productRac.some((r) => r && typeof r.text === 'string' && /^Kelengkapan aksesori/i.test(r.text))) warnings.push('product-rac: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form');
   const racKeys = [];
   if (!Array.isArray(modelsRac) || !modelsRac.length) errors.push('models-rac: harus array [{label, key}], minimal 1');
   else modelsRac.forEach((m, i) => {
@@ -278,6 +291,7 @@ function renderProjectButtons(projects) {
   return projects.map((p) => `\n        <button class="btn btn-outline-secondary" data-action="select-project" data-project="${esc(p.id)}" aria-pressed="false">${esc(p.label)}</button>`).join('');
 }
 
+const normChoice = (list) => list.map((r) => ({ text: r.text.trim(), desc: r.desc ? r.desc.trim() : '', options: r.options.map((x) => x.trim()) }));
 const normAcc = (list) => list.map((a) => ({ model: a.model.trim(), items: a.items.map(([n, q, u]) => [String(n).trim(), Number(q), String(u).trim()]) }));
 
 export function render(cfg, template) {
@@ -288,7 +302,8 @@ export function render(cfg, template) {
     '/*@@INSTALL_ITEMS@@*/': jsLit(cfg.installation),
     '/*@@RO_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessories)),
     '/*@@RAC_INSTALL_ITEMS@@*/': jsLit(cfg.installationRac),
-    '/*@@RAC_READINESS@@*/': jsLit(cfg.readinessRac.map((r) => ({ text: r.text.trim(), desc: r.desc ? r.desc.trim() : '', options: r.options.map((x) => x.trim()) }))),
+    '/*@@RAC_READINESS@@*/': jsLit(normChoice(cfg.readinessRac)),
+    '/*@@RAC_PRODUCT@@*/': jsLit(normChoice(cfg.productRac)),
     '/*@@RAC_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessoriesRac)),
     '/*@@RAC_MODELS@@*/': jsLit(cfg.modelsRac.map((m) => ({ label: m.label.trim(), key: m.key }))),
     '/*@@PROJECTS@@*/': jsLit(cfg.projects),
