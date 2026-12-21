@@ -831,6 +831,11 @@
     // Instalasi: RO memakai config/installation.json; Residential Air Conditioner (rac) memakai salinan terpisah (installation-rac.json).
     const INSTALL_BY_UNIT = {ro:/*@@INSTALL_ITEMS@@*/, rac:/*@@RAC_INSTALL_ITEMS@@*/};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
+    // Kesiapan Lokasi (hanya rac, config/readiness-rac.json): kelompok terpisah dari INSTALL_ITEMS agar indeks item instalasi tidak bergeser.
+    // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data().readiness[i] = {status, note}).
+    const READINESS_BY_UNIT = {ro:[], rac:/*@@RAC_READINESS@@*/};
+    let READINESS = READINESS_BY_UNIT.ro;
+    const RD_STATUS = ['OK','NG','NA'];
     // Pekerjaan yang tersedia per tipe unit: field "modes" di config/units.json. Tanpa field: RO = semua, lainnya = Maintenance.
     const unitModes = id => UNIT_META[id]?.modes || (id==='ro'?['maintenance','installation','survey']:['maintenance']);
     const usesRoForm = () => unitType==='ro'||unitType==='rac';
@@ -867,6 +872,7 @@
     function applyUnitData(id) {
       const rac=id==='rac';
       INSTALL_ITEMS=rac?INSTALL_BY_UNIT.rac:INSTALL_BY_UNIT.ro;
+      READINESS=rac?READINESS_BY_UNIT.rac:READINESS_BY_UNIT.ro;
       RO_ACCESSORIES=rac?ACCESSORIES_BY_UNIT.rac:ACCESSORIES_BY_UNIT.ro;
       ACC_ITEM=INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
       ACTIVE_MODELS=rac?RAC_MODELS.map(m=>m.label):RO_MODELS;
@@ -1025,6 +1031,7 @@
         d.signatures={}; d.consent=false;
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
+      if(unitType==='rac') d.readiness ||= {};
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
       if (d.followUp.some(action=>oldActions.includes(action))) {
         d.followUp=[...new Set(d.followUp.map(action=>oldActions.includes(action)?REPLACEMENT_ACTION:action))];
@@ -1037,6 +1044,9 @@
     function maintenanceIndex(i) { return MAINT_ITEMS[i]?.[3]??i; }
     function maintenanceCheck(i) { return data().checks[maintenanceIndex(i)]||{}; }
     const val = (obj, key) => esc(obj?.[key] ?? '');
+    const rdCheck = i => data().readiness?.[i] || {};
+    const rdLabel = (i,c=rdCheck(i)) => { const k=RD_STATUS.indexOf(c.status); return k<0?'':READINESS[i].options[k]; };
+    const rdFilled = () => READINESS.filter((_,i)=>rdCheck(i).status).length;
     const requirement = kind => `<span class="requirement ${kind}">${kind==='required'?'Wajib':kind==='conditional'?'Kondisional':'Opsional'}</span>`;
     const optionalRoItem = item => unitType==='ro' && item[0]==='Filter' && item[1].includes('(Optional)');
     function preflight() {
@@ -1056,7 +1066,7 @@
         const family=['stove_oven','hood','induction'].includes(id)?'kitchen':['washer','ac','fridge'].includes(id)?'home':'water';
         return `<button class="choice unit-choice" data-action="select-unit" data-unit="${id}" data-family="${family}"><span class="choice-icon"><i class="bi bi-${v.icon}" aria-hidden="true"></i></span>
           <strong>${esc(v.label)}</strong><span>${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model RO':'Pemeriksaan unit'):FORM_META[homeMode]?.subtitle||''}</span>
-          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':(INSTALL_BY_UNIT[id]||INSTALL_ITEMS).length+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
+          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':((INSTALL_BY_UNIT[id]||INSTALL_ITEMS).length+(READINESS_BY_UNIT[id]?.length||0))+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
       }).join('');
       $('emptyUnits').hidden=matches.length>0;
     }
@@ -1210,8 +1220,20 @@
         ['Lokasi & lingkungan',6,15], ['Pemasangan & uji fungsi',15,22], ['Pengukuran TDS keluaran',22,23], ['Penjelasan penggunaan',23,24]
       ];
       const inspected=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status).length;
-      const ngItems=INSTALL_ITEMS.map((_,i)=>({item:INSTALL_ITEMS[i],i})).filter(({i})=>data().checks[i]?.status==='NG');
-      const sections=groups.map(([heading,start,end],gi)=>`<details class="group" data-group="installation-${gi}" ${gi===0?'open':''}><summary><span class="group-title">${heading}</span><span class="muted group-count">(${INSTALL_ITEMS.slice(start,end).filter((_,n)=>data().checks[start+n]?.status).length}/${end-start})</span></summary><div class="group-body">${INSTALL_ITEMS.slice(start,end).map((item,n)=>{
+      const ngItems=[
+        ...READINESS.map((r,i)=>({item:r.text+': '+rdLabel(i),target:'readiness-item-'+i,i})).filter(({i})=>rdCheck(i).status==='NG'),
+        ...INSTALL_ITEMS.map((_,i)=>({item:INSTALL_ITEMS[i],target:'install-item-'+i,i})).filter(({i})=>data().checks[i]?.status==='NG')];
+      const readinessSection=READINESS.length?`<details class="group" data-group="installation-readiness" open><summary><span class="group-title">Kesiapan Lokasi</span><span class="muted group-count">(${rdFilled()}/${READINESS.length})</span></summary><div class="group-body">
+        <div class="legend readiness-legend"><span class="ok">Pilihan pertama · sesuai</span><span class="ng">Pilihan kedua · ada temuan</span><span>N/A · tidak berlaku</span></div>
+        ${READINESS.map((r,i)=>{
+          const c=rdCheck(i), noteNeeded=['NG','NA'].includes(c.status);
+          return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="readiness-item-${i}" tabindex="-1"><div class="item-title">K${i+1}. ${esc(r.text)}${requirement('required')}</div>
+          ${r.desc?`<div class="item-guide">${esc(r.desc)}</div>`:''}
+          <div class="btn-group status readiness-choices" role="radiogroup" aria-label="Kesiapan lokasi ${i+1}: ${esc(r.text)}">${RD_STATUS.map((st,k)=>`<input class="btn-check" type="radio" id="readiness-${i}-${st}" name="readiness-${i}" value="${st}" data-bind="readiness" data-index="${i}" data-prop="status" ${c.status===st?'checked':''}><label class="btn btn-outline-secondary" for="readiness-${i}-${st}">${esc(r.options[k])}</label>`).join('')}</div>
+          ${noteNeeded?`<label class="field-label mt-2" for="readiness-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="readiness-note-${i}" data-bind="readiness" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
+            `<details class="note-disclosure" ${c.note?'open':''}><summary><span class="note-open">${c.note?'Lihat catatan':'Tambah catatan'}</span><span class="note-close">Tutup catatan</span></summary><input class="note form-control" data-bind="readiness" data-index="${i}" data-prop="note" value="${val(c,'note')}" aria-label="Catatan kesiapan lokasi ${i+1}" placeholder="Catatan (opsional)"></details>`}</div>`;
+        }).join('')}</div></details>`:'';
+      const sections=groups.map(([heading,start,end],gi)=>`<details class="group" data-group="installation-${gi}" ${gi===0&&!READINESS.length?'open':''}><summary><span class="group-title">${heading}</span><span class="muted group-count">(${INSTALL_ITEMS.slice(start,end).filter((_,n)=>data().checks[start+n]?.status).length}/${end-start})</span></summary><div class="group-body">${INSTALL_ITEMS.slice(start,end).map((item,n)=>{
         const i=start+n, c=data().checks[i] || {}, noteNeeded=['NG','NA'].includes(c.status);
         return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="install-item-${i}" tabindex="-1"><div class="item-title">${i+1}. ${esc(INSTALL_ITEMS[i])}${requirement('required')}</div>
           ${[3,22].includes(i)?tdsField(i,c):''}
@@ -1223,9 +1245,9 @@
       }).join('')}</div></details>`).join('');
       return {intro:`<h1>Instalasi</h1><p class="muted">${esc(UNIT_META[unitType].label)} · Pemasangan, uji fungsi, dan serah terima.</p>`,panels:[
         `${preflight()}${requiredGuide()}${riskNote()}<section class="card"><h2>Informasi service</h2>${infoFields()}${preamble()}</section>`,
-        `<div class="section-heading"><div><h2>Pemeriksaan instalasi</h2><p class="hint">Buka kelompok, lalu nilai setiap item.</p></div><span class="count-pill">${inspected}/${INSTALL_ITEMS.length}</span></div>
+        `<div class="section-heading"><div><h2>Pemeriksaan instalasi</h2><p class="hint">Buka kelompok, lalu nilai setiap item.</p></div><span class="count-pill">${inspected+rdFilled()}/${INSTALL_ITEMS.length+READINESS.length}</span></div>
         <div class="legend"><span class="ok">OK · sesuai</span><span class="ng">NG · ada temuan</span><span>NA · tidak berlaku</span></div>
-        ${ngItems.length?`<div class="status-line open"><strong>${ngItems.length} item NG tercatat:</strong><ul>${ngItems.map(({item,i})=>`<li>${esc(item)} <button class="jump-link" type="button" data-action="jump-to" data-target="install-item-${i}">Buka item</button></li>`).join('')}</ul><p class="hint mb-0">Catatan temuan dan tindak lanjut dapat ditambahkan bila perlu.</p></div>`:''}${sections}
+        ${ngItems.length?`<div class="status-line open"><strong>${ngItems.length} item NG tercatat:</strong><ul>${ngItems.map(({item,target})=>`<li>${esc(item)} <button class="jump-link" type="button" data-action="jump-to" data-target="${target}">Buka item</button></li>`).join('')}</ul><p class="hint mb-0">Catatan temuan dan tindak lanjut dapat ditambahkan bila perlu.</p></div>`:''}${readinessSection}${sections}
         <section class="card"><h2>Catatan & rekomendasi lainnya${requirement('optional')}</h2><textarea class="form-control" id="notes" data-bind="notes" placeholder="Temuan, tindakan, atau pekerjaan yang masih perlu diselesaikan">${val(data(),'notes')}</textarea></section>`,
         `<div class="info">Konfirmasi hanya hasil yang sudah diperiksa dan dijelaskan kepada konsumen.</div>`]};
     }
@@ -1250,7 +1272,7 @@
     }
     function preamble() { return `<div id="preamblePreview" class="info"><strong>Pendahuluan</strong><br>${preambleText()}</div>`; }
     function installationComplete() {
-      return tdsValue(3)!==null && tdsValue(3)<500 && tdsValue(22)!==null && tdsValue(22)<300 && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status));
+      return tdsValue(3)!==null && tdsValue(3)<500 && tdsValue(22)!==null && tdsValue(22)<300 && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status)) && READINESS.every((_,i)=>['OK','NA'].includes(rdCheck(i).status));
     }
     function closingTitle() { return mode==='survey'?'Berita Acara Hasil Survey Lokasi':mode==='installation'?'Berita Acara Serah Terima Instalasi':'Berita Acara Hasil Maintenance'; }
     function closingIntro() {
@@ -1270,10 +1292,11 @@
         if(d.followUp.length) findings+=`<p><strong>Tindakan tercatat:</strong> ${d.followUp.map(esc).join(', ')}.</p>`;
       } else if(mode==='installation') {
         const ng=INSTALL_ITEMS.map((item,i)=>({item,check:d.checks[i]||{}})).filter(x=>x.check.status==='NG');
-        const na=INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status==='NA').length;
-        summary=`${INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status).length} item diperiksa; ${ng.length} NG dan ${na} NA.`;
+        const rdNg=READINESS.map((r,i)=>({r,c:rdCheck(i),label:rdLabel(i)})).filter(x=>x.c.status==='NG');
+        const na=INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status==='NA').length+READINESS.filter((_,i)=>rdCheck(i).status==='NA').length;
+        summary=`${INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status).length+rdFilled()} item diperiksa; ${ng.length+rdNg.length} NG dan ${na} NA.`;
         legend='<strong>Arti status:</strong> OK sesuai pemeriksaan, NG ada temuan, NA tidak berlaku untuk kondisi ini.';
-        findings=ng.length?`<ul>${ng.map(({item,check})=>`<li><strong>${esc(item)}</strong>: NG${check.note?' · '+esc(check.note):''}</li>`).join('')}</ul>`:'<p>Tidak ada temuan NG pada checklist instalasi.</p>';
+        findings=ng.length+rdNg.length?`<ul>${rdNg.map(({r,c,label})=>`<li><strong>${esc(r.text)}</strong>: ${esc(label)}${c.note?' · '+esc(c.note):''}</li>`).join('')}${ng.map(({item,check})=>`<li><strong>${esc(item)}</strong>: NG${check.note?' · '+esc(check.note):''}</li>`).join('')}</ul>`:'<p>Tidak ada temuan NG pada checklist instalasi.</p>';
       } else {
         const flags=surveyFlags();
         summary=`Kesimpulan survey: ${esc(d.conclusion||'belum dipilih')}.`;
@@ -1475,8 +1498,8 @@
       } else if(step===1) {
         const list=mode==='installation'?INSTALL_ITEMS:MAINT_ITEMS;
         const required=mode==='maintenance'&&unitType==='ro'?list.map((item,i)=>[item,i]).filter(([item])=>!optionalRoItem(item)):list.map((item,i)=>[item,i]);
-        const filled=required.filter(([,i])=>mode==='installation'?d.checks[i]?.status:maintenanceCheck(i).before).length;
-        label=`${filled}/${required.length} item ${mode==='maintenance'&&unitType==='ro'?'wajib ':''}diperiksa`;
+        const filled=required.filter(([,i])=>mode==='installation'?d.checks[i]?.status:maintenanceCheck(i).before).length+(mode==='installation'?rdFilled():0);
+        label=`${filled}/${required.length+(mode==='installation'?READINESS.length:0)} item ${mode==='maintenance'&&unitType==='ro'?'wajib ':''}diperiksa`;
       } else {
         const signed=roleNames().filter(([role])=>d.signatures[role]).length;
         label=`${signed}/2 tanda tangan tersimpan · ${d.statements.length||d.objection?.trim()?'berita acara dicatat':'berita acara belum dikonfirmasi'}`;
@@ -1560,6 +1583,10 @@
       if (bind==='conclusion') data().conclusion=t.value;
       if (bind==='followUp') data().followUp=t.checked ? [...new Set([...data().followUp,t.value])] : data().followUp.filter(v=>v!==t.value);
       if (bind==='statement') data().statements=t.checked ? [...new Set([...data().statements,Number(i)])] : data().statements.filter(v=>v!==Number(i));
+      if (bind==='readiness') {
+        const c=(data().readiness ||= {})[i] ||= {}; c[prop]=t.value;
+        if (prop==='status') { renderStableEditor(t); }
+      }
       if (bind==='install') {
         const c=data().checks[i] ||= {}; c[prop]=t.value;
         if(prop==='measurement' && [3,22].includes(Number(i))) {
@@ -1663,9 +1690,11 @@
         <h2>Catatan & rekomendasi lainnya</h2><p>${textOrDash(data().notes).replace(/\n/g,'<br>')}</p>`;
     }
     function installationPrint() {
-      const rows=INSTALL_ITEMS.map((_,i)=>{const item=INSTALL_ITEMS[i], c=data().checks[i]||{};
+      const rdRows=READINESS.length?`<tr class="group-row"><td colspan="4">Kesiapan Lokasi</td></tr>`+READINESS.map((r,i)=>{const c=rdCheck(i);
+        return `<tr><td data-label="No." class="center">K${i+1}</td><td data-label="Pemeriksaan">${esc(r.text)}</td><td data-label="Hasil" colspan="2" class="rd-result ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}"><strong>${textOrDash(rdLabel(i,c))}</strong>${c.note?'<br><span class="rd-note">'+esc(c.note)+'</span>':''}</td></tr>`;}).join('')+`<tr class="group-row"><td colspan="4">Pemeriksaan instalasi</td></tr>`:'';
+      const rows=rdRows+INSTALL_ITEMS.map((_,i)=>{const item=INSTALL_ITEMS[i], c=data().checks[i]||{};
         return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}${i===ACC_ITEM?accessoryPrint():''}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
-      const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length;
+      const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length+READINESS.filter((_,i)=>rdCheck(i).status==='NG').length;
       return `<h2>Checklist pemeriksaan instalasi</h2><table class="installation-table"><thead><tr><th style="width:7%">No.</th><th>Pemeriksaan</th><th style="width:10%">Hasil</th><th style="width:24%">Catatan</th></tr></thead><tbody>${rows}</tbody></table>
         ${ng?`<p class="ng">${ng} item NG tercatat. Periksa catatan dan tindak lanjut sebelum serah terima.</p>`:''}
         <h2>Catatan & rekomendasi lainnya</h2><p>${textOrDash(data().notes).replace(/\n/g,'<br>')}</p>`;
@@ -1700,6 +1729,7 @@
           if(value===null) add(1,'TDS '+(i===3?'air masuk':'keluaran unit')+': wajib diisi angka nol atau lebih.','tds-'+i);
           else if(data().checks[i]?.status!==(value<limit?'OK':'NG')) add(1,'Status TDS harus '+(value<limit?'OK':'NG')+' sesuai hasil ukur.','install-item-'+i);
         }
+        READINESS.forEach((r,i)=>{if(!rdCheck(i).status) add(1,'Kesiapan lokasi belum diisi: '+r.text+'.','readiness-item-'+i);});
         INSTALL_ITEMS.forEach((_,i)=>{if(!data().checks[i]?.status) add(1,'Item instalasi belum diperiksa: '+INSTALL_ITEMS[i]+'.','install-item-'+i);});
       } else {
         MAINT_ITEMS.forEach((item,i)=>{
@@ -1730,8 +1760,9 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=r.items.map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...(r.readiness||[]).map(x=>({...x,group:'readiness'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
+        if(mode==='installation'&&x.group==='readiness')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         return n+': '+(x.result===null||x.result===''?'-':x.result);});
       const rows=[];for(let k=0;k<rec.length;k+=6)rows.push(rec.slice(k,k+6).join('  |  '));
@@ -1766,6 +1797,7 @@
         const heights=rows.map(row=>row.getBoundingClientRect().height),total=heights.reduce((a,b)=>a+b,0);
         let acc=0,cut=rows.length;
         for(let k=0;k<rows.length;k++){ if(acc+heights[k]/2>=total/2){cut=k;break;} acc+=heights[k]; }
+        while(cut>1&&cut<rows.length&&rows[cut-1].classList.contains('group-row'))cut--;
         if(total>0&&cut>0&&cut<rows.length){const rightBody=make(right);rows.slice(cut).forEach(row=>rightBody.appendChild(row));}
         else if(total===0){const rightBody=make(right);rows.slice(Math.ceil(rows.length/2)).forEach(row=>rightBody.appendChild(row));}
       } else {
@@ -1875,11 +1907,12 @@
       else if(mode==='installation') items=INSTALL_ITEMS.map((it,i)=>{const c=d.checks[i]||{};
         return {no:i+1,check:it,status:c.status||null,measure_ppm:[3,22].includes(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
-      const st=items.map(x=>x.status||x.after||null);
+      const readiness=mode==='installation'?READINESS.map((r,i)=>{const c=rdCheck(i);return {no:'K'+(i+1),check:r.text,choice:rdLabel(i,c)||null,status:c.status||null,note:c.note||null};}):[];
+      const st=[...items,...readiness].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
-        {total:items.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
+        {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...(readiness.length?{readiness}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }
@@ -2368,6 +2401,13 @@ body .consumer-panel { background:var(--ui-gray-50); border-radius:var(--ui-r-ca
 body .consumer-layer { background:rgba(16,24,40,.6); }
 body .consumer-head, body .consumer-actions { border-color:var(--ui-gray-200); }
 /* status OK / NG / NA / Ganti */
+/* Kesiapan Lokasi (rac): pilihan jawaban sendiri, label panjang boleh turun baris */
+body .readiness-legend { margin-top:10px; }
+body .btn-group.status.readiness-choices { display:flex; flex-wrap:wrap; width:100%; }
+body .btn-group.status.readiness-choices > .btn { flex:1 1 auto; height:auto; min-height:var(--ui-touch); padding:8px 12px; line-height:1.25; white-space:normal; }
+.paper.output-form table tr.group-row td { background:#f0f0f0; font-weight:700; font-size:10px; padding-block:2px; }
+.paper.output-form table td.rd-result { font-size:11px; }
+.paper.output-form table td.rd-result .rd-note { font-weight:400; font-size:10px; }
 body .status, body .btn-group.status { background:var(--ui-gray-100); border-color:var(--ui-gray-200); border-radius:var(--ui-r-ctl); }
 body .btn-group.status > .btn { border-color:var(--ui-gray-300); border-radius:var(--ui-r-ctl) !important; min-height:var(--ui-touch); }
 body .status .btn-check[value=OK] + .btn { color:var(--ui-ok); border:1px solid var(--ui-ok); }

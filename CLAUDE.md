@@ -5,7 +5,7 @@ Form web statis MODENA Technical Support. `index.html` dibangun dari config JSON
 ## Peta repo
 | Path | Isi |
 | --- | --- |
-| `config/*.json` | Data form: units, checklists, equipment, projects, survey, installation, accessories (aksesori RO per model untuk Instalasi), home. Yang biasa diedit. Tipe unit `rac` (Residential Air Conditioner, hanya Instalasi) memakai salinan terpisah: `installation-rac.json`, `accessories-rac.json`, `models-rac.json`; field `modes` di `units.json` menentukan pekerjaan yang tersedia per tipe unit |
+| `config/*.json` | Data form: units, checklists, equipment, projects, survey, installation, accessories (aksesori RO per model untuk Instalasi), home. Yang biasa diedit. Tipe unit `rac` (Residential Air Conditioner, hanya Instalasi) memakai salinan terpisah: `installation-rac.json`, `accessories-rac.json`, `models-rac.json`, `readiness-rac.json` (kelompok "Kesiapan Lokasi" di Instalasi rac: item `{text, desc?, options:[sesuai, ada temuan, "N/A"]}` dengan pilihan jawaban sendiri; sengaja terpisah dari `installation-rac.json` karena logika instalasi memakai indeks item, jangan disisipkan ke sana); field `modes` di `units.json` menentukan pekerjaan yang tersedia per tipe unit |
 | `src/` | Template aplikasi |
 | `tools/build.mjs`, `tools/lib.mjs` | Validasi + build `index.html` |
 | `tools/mcp-server.mjs` | MCP server `fsr-config` (lihat bawah) |
