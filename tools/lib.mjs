@@ -13,6 +13,7 @@ export const FILES = {
   installationRac: 'config/installation-rac.json',
   accessoriesRac: 'config/accessories-rac.json',
   modelsRac: 'config/models-rac.json',
+  readinessRac: 'config/readiness-rac.json',
   equipment: 'config/equipment.json',
   projects: 'config/projects.json',
   home: 'config/home.json',
@@ -88,7 +89,7 @@ function validateAccessories(accessories, name, keys, modelList, errors) {
 export function validate(cfg) {
   const errors = [];
   const warnings = [];
-  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac } = cfg;
+  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac } = cfg;
 
   if (!units || typeof units !== 'object' || Array.isArray(units)) errors.push('units: harus object {id: {...}}');
   else {
@@ -146,6 +147,20 @@ export function validate(cfg) {
   if (units && units.rac && !(Array.isArray(units.rac.modes) && units.rac.modes.includes('installation'))) errors.push('units.rac.modes harus memuat "installation"');
   if (!Array.isArray(installationRac) || !installationRac.every(isStr) || !installationRac.length) errors.push('installation-rac: harus array teks, minimal 1');
   else if (!installationRac.some((t) => /^Kelengkapan aksesori/i.test(t))) warnings.push('installation-rac: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form');
+  // Kesiapan Lokasi (rac): item dengan pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
+  if (!Array.isArray(readinessRac) || !readinessRac.length) errors.push('readiness-rac: harus array [{text, desc?, options}], minimal 1');
+  else readinessRac.forEach((r, i) => {
+    const w = `readiness-rac[${i}]` + (r && r.text ? ` "${r.text}"` : '');
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { errors.push(`${w}: harus object {text, desc?, options}`); return; }
+    if (!isStr(r.text)) errors.push(`${w}.text kosong`);
+    if (r.desc !== undefined && typeof r.desc !== 'string') errors.push(`${w}.desc harus teks (opsional)`);
+    const o = r.options;
+    if (!Array.isArray(o) || o.length !== 3 || !o.every(isStr)) errors.push(`${w}.options harus tepat 3 teks tidak kosong [sesuai, ada temuan, "N/A"]`);
+    else {
+      if (new Set(o.map((x) => x.trim())).size !== 3) errors.push(`${w}.options tidak boleh ada yang sama`);
+      if (o[2].trim() !== 'N/A') errors.push(`${w}.options pilihan ke-3 harus "N/A"`);
+    }
+  });
   const racKeys = [];
   if (!Array.isArray(modelsRac) || !modelsRac.length) errors.push('models-rac: harus array [{label, key}], minimal 1');
   else modelsRac.forEach((m, i) => {
@@ -273,6 +288,7 @@ export function render(cfg, template) {
     '/*@@INSTALL_ITEMS@@*/': jsLit(cfg.installation),
     '/*@@RO_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessories)),
     '/*@@RAC_INSTALL_ITEMS@@*/': jsLit(cfg.installationRac),
+    '/*@@RAC_READINESS@@*/': jsLit(cfg.readinessRac.map((r) => ({ text: r.text.trim(), desc: r.desc ? r.desc.trim() : '', options: r.options.map((x) => x.trim()) }))),
     '/*@@RAC_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessoriesRac)),
     '/*@@RAC_MODELS@@*/': jsLit(cfg.modelsRac.map((m) => ({ label: m.label.trim(), key: m.key }))),
     '/*@@PROJECTS@@*/': jsLit(cfg.projects),
