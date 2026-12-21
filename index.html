@@ -858,12 +858,16 @@
     const SURVEY_SECTIONS = [["Kondisi lokasi & air",[["Sumber Air Baku","PAM","-","select",["PAM","Air Tanah","Campuran"]],["Penampungan","-","-","select",["Toren","GWT","Tidak ada"]],["Kondisi Penampungan","Bersih","-","select",["Bersih","Kotor","Tidak dapat diperiksa"]],["Lokasi Air Tanah / GWT","Bebas dari pencemaran air","-","select",["Pemukiman","Pantai","Industri","Tidak berlaku"]],["Tekanan","1 ~ 3","bar","number"],["pH","6.5 - 7.5","pH","number"],["Total Dissolve Solid (TDS)","<500","ppm","number"]]],["Filter tambahan",[["Alkaline Booster","konektor 1/4\"","pcs","quantity"],["Sediment","konektor 1/4\"","pcs","quantity"],["Pipa RO","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"]]],["Instalasi RO",[["Konektor Kran RO","1/2\" to 1/4\"","inch","yesno"],["Pipa RO (In & Out)","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"],["Pipa Drain RO (Khusus RO 9115)","3/8\"","meter","quantity"],["Plug PVC","1/2\"","pcs","quantity"]]],["Instalasi listrik",[["Stop Kontak","Single","pcs","quantity"],["Kabel","3 x 1.5 mm","meter","quantity"]]],["Plumbing",[["Pipa PVC","1/2\"","meter","quantity"],["Sock \"T\" PVC","1/2\"","pcs","quantity"],["Sock \"L\" PVC","1/2\"","pcs","quantity"],["Sock PVC","1/2\"","pcs","quantity"],["Sock \"L\" Drat Dalam PVC","1/2\"","pcs","quantity"],["Sock PVC Drat Dalam","1/2\"","pcs","quantity"],["Dop PVC","1/2\"","pcs","quantity"],["Lem PVC","Tube","pcs","quantity"],["Clamp Pipa PVC","1/2\"","pcs","quantity"]]],["Material tambahan",[["Pelindung Pipa RO (Conduit)","20 mm","meter","quantity"],["Clip Conduit","20 mm","pcs","quantity"],["Elbow Conduit","20 mm","pcs","quantity"],["Sock Conduit","20 mm","pcs","quantity"]]],["Pekerjaan sipil",[["Bobok Titik","Tembus dinding","titik","quantity"],["Bobok Panjang","Jalur tanam pipa / kabel","meter","quantity"],["Pelubangan Plafon","Jalur pipa / kabel","titik","quantity"]]]];
     const SURVEY_TOTAL = SURVEY_SECTIONS.reduce((n,s)=>n+s[1].length,0);
     // Instalasi: RO memakai config/installation.json; Residential Air Conditioner (rac) memakai salinan terpisah (installation-rac.json).
-    const INSTALL_BY_UNIT = {ro:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"], rac:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]};
+    const INSTALL_BY_UNIT = {ro:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"], rac:["Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
-    // Kesiapan Lokasi (hanya rac, config/readiness-rac.json): kelompok terpisah dari INSTALL_ITEMS agar indeks item instalasi tidak bergeser.
-    // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data().readiness[i] = {status, note}).
-    const READINESS_BY_UNIT = {ro:[], rac:[{"text":"Status rumah / ruangan","desc":"","options":["Siap Huni","Proses Pembangunan / Renovasi","N/A"]},{"text":"Posisi pemasangan indoor dan outdoor sudah disepakati","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kekuatan Dinding / Struktur","desc":"Dinding atau dudukan cukup kuat menahan beban unit indoor & outdoor tanpa getaran berlebih.","options":["Kuat","Rapuh","N/A"]},{"text":"Penempatan Unit Indoor","desc":"Sirkulasi udara bebas hambatan, tidak terkena sinar matahari langsung/sumber panas, arah hembusan sesuai.","options":["Ya","Tidak","N/A"]},{"text":"Penempatan Unit Outdoor","desc":"Ruang servis cukup, sirkulasi udara buang lancar, tidak terhalang tembok/benda lain.","options":["Ya","Tidak","N/A"]},{"text":"Jaringan Listrik","desc":"","options":["Tersambung & Menyala","Belum Tersambung","N/A"]},{"text":"Jalur pipa","desc":"","options":["Tersedia","Tidak tersedia","N/A"]},{"text":"Jalur pembuangan air","desc":"","options":["Tersedia","Tidak tersedia","N/A"]}]};
-    let READINESS = READINESS_BY_UNIT.ro;
+    // Kelompok dengan pilihan jawaban sendiri (hanya rac), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, config/readiness-rac.json)
+    // dan Kelengkapan dan Kondisi Produk (P, config/product-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
+    // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data()[key][i] = {status, note}).
+    const CHOICE_GROUPS_BY_UNIT = {ro:[], rac:[
+      {key:'readiness', prefix:'K', title:'Kesiapan Lokasi', noun:'Kesiapan lokasi', items:[{"text":"Status rumah / ruangan","desc":"","options":["Siap Huni","Proses Pembangunan / Renovasi","N/A"]},{"text":"Posisi pemasangan indoor dan outdoor sudah disepakati","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kekuatan Dinding / Struktur","desc":"Dinding atau dudukan cukup kuat menahan beban unit indoor & outdoor tanpa getaran berlebih.","options":["Kuat","Rapuh","N/A"]},{"text":"Penempatan Unit Indoor","desc":"Sirkulasi udara bebas hambatan, tidak terkena sinar matahari langsung/sumber panas, arah hembusan sesuai.","options":["Ya","Tidak","N/A"]},{"text":"Penempatan Unit Outdoor","desc":"Ruang servis cukup, sirkulasi udara buang lancar, tidak terhalang tembok/benda lain.","options":["Ya","Tidak","N/A"]},{"text":"Jaringan Listrik","desc":"","options":["Tersambung & Menyala","Belum Tersambung","N/A"]},{"text":"Jalur pipa","desc":"","options":["Tersedia","Tidak tersedia","N/A"]},{"text":"Jalur pembuangan air","desc":"","options":["Tersedia","Tidak tersedia","N/A"]}]},
+      {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:[{"text":"Kesesuaian Tipe & Kapasitas","desc":"Model indoor, outdoor, dan kapasitas PK sesuai pesanan/dokumen.","options":["Ya","Tidak","N/A"]},{"text":"Box utuh/tidak sobek/berlubang/basah/penyok","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tampilan unit Indoor dan Outdoor bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kelengkapan aksesori sesuai model unit","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Material Instalasi","desc":"Pipa tembaga sesuai spesifikasi 0.5 - 1.5 PK (3/8\" x 1/4\", Thickness min 0.6 mm), kabel koneksi SNI 3 x 1.5 mm, selang drain, dan bracket outdoor sesuai standar.","options":["Ya","Tidak","N/A"]}]}
+    ]};
+    let CHOICE_GROUPS = CHOICE_GROUPS_BY_UNIT.ro;
     const RD_STATUS = ['OK','NG','NA'];
     // Pekerjaan yang tersedia per tipe unit: field "modes" di config/units.json. Tanpa field: RO = semua, lainnya = Maintenance.
     const unitModes = id => UNIT_META[id]?.modes || (id==='ro'?['maintenance','installation','survey']:['maintenance']);
@@ -897,13 +901,22 @@
     const ACCESSORIES_BY_UNIT = {ro:[{"model":"RO 9115","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["3/8\" PE pipe (White)",1,"meter"],["Filter connector",1,"pcs"],["Stop Keran 1/2\" ke 1/4\"",1,"pcs"],["Reducing valve",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"],["Sealing ring",1,"pcs"],["Small sealing plug",1,"pcs"],["Large sealing plug",1,"pcs"],["Pipe clamp",1,"pcs"]]},{"model":"RO 8115","items":[["1/4\" PE pipe (White)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"]]},{"model":"RO 5110 TEWH","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Snap ring",4,"pcs"],["Tray Drip",1,"pcs"]]}], rac:[{"model":"RA 05","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]},{"model":"RA 09","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]},{"model":"RA 12","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]}]};
     let RO_ACCESSORIES = ACCESSORIES_BY_UNIT.ro;
     let ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
+    // Posisi item khusus dicari lewat teks (bukan indeks tetap) karena jumlah item di depan berbeda per tipe unit: RO 3/22/5, rac 0/19/2.
+    let TDS_IN, TDS_OUT, VOLT_ITEM;
+    const findItems = () => {
+      const tds=INSTALL_ITEMS.map((t,i)=>/^Nilai TDS/.test(t)?i:-1).filter(i=>i>=0);
+      TDS_IN=tds[0]; TDS_OUT=tds.at(-1); VOLT_ITEM=INSTALL_ITEMS.findIndex(t=>/^Stop kontak/.test(t));
+    };
+    findItems();
+    const isTds = i => i===TDS_IN || i===TDS_OUT;
     // Pasang sumber data Instalasi sesuai tipe unit (ro / rac). Dipanggil saat tipe unit dipilih.
     function applyUnitData(id) {
       const rac=id==='rac';
       INSTALL_ITEMS=rac?INSTALL_BY_UNIT.rac:INSTALL_BY_UNIT.ro;
-      READINESS=rac?READINESS_BY_UNIT.rac:READINESS_BY_UNIT.ro;
+      CHOICE_GROUPS=rac?CHOICE_GROUPS_BY_UNIT.rac:CHOICE_GROUPS_BY_UNIT.ro;
       RO_ACCESSORIES=rac?ACCESSORIES_BY_UNIT.rac:ACCESSORIES_BY_UNIT.ro;
       ACC_ITEM=INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
+      findItems();
       ACTIVE_MODELS=rac?RAC_MODELS.map(m=>m.label):RO_MODELS;
       ACTIVE_MODEL_KEYS=rac?RAC_MODELS.map(m=>m.key):RO_MODEL_KEYS;
     }
@@ -1060,7 +1073,20 @@
         d.signatures={}; d.consent=false;
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
-      if(unitType==='rac') d.readiness ||= {};
+      if(unitType==='rac') {
+        d.readiness ||= {}; d.product ||= {};
+        // Versi data rac 2: kelompok Kelengkapan dan Kondisi Produk menggantikan 3 item awal instalasi. Draft lama (tanpa v) digeser 3 posisi:
+        // jawaban 3 item lama (box, tampilan, aksesori) dibuang, jawaban item lain tetap di item yang sama. Tanda tangan perlu diulang bila ada jawaban.
+        if(mode==='installation' && d.v!==2) {
+          if(!d.v) {
+            const moved={}; let had=false;
+            for(const [k,c] of Object.entries(d.checks)) { had=true; if(Number(k)>=3) moved[Number(k)-3]=c; }
+            d.checks=moved;
+            if(had) { d.signatures={}; d.consent=false; }
+          }
+          d.v=2;
+        }
+      }
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
       if (d.followUp.some(action=>oldActions.includes(action))) {
         d.followUp=[...new Set(d.followUp.map(action=>oldActions.includes(action)?REPLACEMENT_ACTION:action))];
@@ -1073,9 +1099,13 @@
     function maintenanceIndex(i) { return MAINT_ITEMS[i]?.[3]??i; }
     function maintenanceCheck(i) { return data().checks[maintenanceIndex(i)]||{}; }
     const val = (obj, key) => esc(obj?.[key] ?? '');
-    const rdCheck = i => data().readiness?.[i] || {};
-    const rdLabel = (i,c=rdCheck(i)) => { const k=RD_STATUS.indexOf(c.status); return k<0?'':READINESS[i].options[k]; };
-    const rdFilled = () => READINESS.filter((_,i)=>rdCheck(i).status).length;
+    const cgCheck = (g,i) => data()[g.key]?.[i] || {};
+    const cgLabel = (g,i,c=cgCheck(g,i)) => { const k=RD_STATUS.indexOf(c.status); return k<0?'':g.items[i].options[k]; };
+    const cgFilled = g => g.items.filter((_,i)=>cgCheck(g,i).status).length;
+    const cgTotal = () => CHOICE_GROUPS.reduce((n,g)=>n+g.items.length,0);
+    const cgFilledAll = () => CHOICE_GROUPS.reduce((n,g)=>n+cgFilled(g),0);
+    const cgEach = fn => CHOICE_GROUPS.flatMap(g=>g.items.map((r,i)=>fn(g,r,i)));
+    const cgIsAcc = (g,r) => g.key==='product' && /^Kelengkapan aksesori/i.test(r.text);
     const requirement = kind => `<span class="requirement ${kind}">${kind==='required'?'Wajib':kind==='conditional'?'Kondisional':'Opsional'}</span>`;
     const optionalRoItem = item => unitType==='ro' && item[0]==='Filter' && item[1].includes('(Optional)');
     function preflight() {
@@ -1095,7 +1125,7 @@
         const family=['stove_oven','hood','induction'].includes(id)?'kitchen':['washer','ac','fridge'].includes(id)?'home':'water';
         return `<button class="choice unit-choice" data-action="select-unit" data-unit="${id}" data-family="${family}"><span class="choice-icon"><i class="bi bi-${v.icon}" aria-hidden="true"></i></span>
           <strong>${esc(v.label)}</strong><span>${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model RO':'Pemeriksaan unit'):FORM_META[homeMode]?.subtitle||''}</span>
-          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':((INSTALL_BY_UNIT[id]||INSTALL_ITEMS).length+(READINESS_BY_UNIT[id]?.length||0))+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
+          <span class="choice-meta">${homeMode==='maintenance'?(id==='ro'?'Checklist sesuai model':MAINT_CHECKLISTS[id].length+' item maintenance'):homeMode==='survey'?SURVEY_TOTAL+' parameter survey':((INSTALL_BY_UNIT[id]||INSTALL_ITEMS).length+(CHOICE_GROUPS_BY_UNIT[id]||[]).reduce((n,g)=>n+g.items.length,0))+' pemeriksaan instalasi'} <i class="bi bi-arrow-right" aria-hidden="true"></i></span></button>`;
       }).join('');
       $('emptyUnits').hidden=matches.length>0;
     }
@@ -1244,39 +1274,42 @@
     const RISK_URL="https://tsmodena-web.github.io/PersetujuanPemasangan/";
     function riskNote() { return RISK_URL?`<div class="info risk-note">Kondisi pemasangan berisiko? <a href="${esc(RISK_URL)}" target="_blank" rel="noopener noreferrer">Buka Form Persetujuan Pemasangan</a></div>`:''; }
     function renderInstallation() {
+      // Rentang kelompok relatif terhadap item TDS air masuk (RO: 3; rac: 0 karena kelompok "Kondisi awal & kelengkapan" diganti kelompok Produk).
+      const b=TDS_IN;
       const groups=[
-        ['Kondisi awal & kelengkapan',0,3], ['Kesiapan utilitas',3,6],
-        ['Lokasi & lingkungan',6,15], ['Pemasangan & uji fungsi',15,22], ['Pengukuran TDS keluaran',22,23], ['Penjelasan penggunaan',23,24]
+        ...(b>0?[['Kondisi awal & kelengkapan',0,b,0]]:[]), ['Kesiapan utilitas',b,b+3,1],
+        ['Lokasi & lingkungan',b+3,b+12,2], ['Pemasangan & uji fungsi',b+12,b+19,3], ['Pengukuran TDS keluaran',b+19,b+20,4], ['Penjelasan penggunaan',b+20,b+21,5]
       ];
       const inspected=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status).length;
       const ngItems=[
-        ...READINESS.map((r,i)=>({item:r.text+': '+rdLabel(i),target:'readiness-item-'+i,i})).filter(({i})=>rdCheck(i).status==='NG'),
+        ...CHOICE_GROUPS.flatMap(g=>g.items.map((r,i)=>({item:r.text+': '+cgLabel(g,i),target:g.key+'-item-'+i,g,i})).filter(({g,i})=>cgCheck(g,i).status==='NG')),
         ...INSTALL_ITEMS.map((_,i)=>({item:INSTALL_ITEMS[i],target:'install-item-'+i,i})).filter(({i})=>data().checks[i]?.status==='NG')];
-      const readinessSection=READINESS.length?`<details class="group" data-group="installation-readiness" open><summary><span class="group-title">Kesiapan Lokasi</span><span class="muted group-count">(${rdFilled()}/${READINESS.length})</span></summary><div class="group-body">
+      const choiceSections=CHOICE_GROUPS.map((g,gk)=>`<details class="group" data-group="installation-${g.key}" ${gk===0?'open':''}><summary><span class="group-title">${esc(g.title)}</span><span class="muted group-count">(${cgFilled(g)}/${g.items.length})</span></summary><div class="group-body">
         <div class="legend readiness-legend"><span class="ok">Pilihan pertama · sesuai</span><span class="ng">Pilihan kedua · ada temuan</span><span>N/A · tidak berlaku</span></div>
-        ${READINESS.map((r,i)=>{
-          const c=rdCheck(i), noteNeeded=['NG','NA'].includes(c.status);
-          return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="readiness-item-${i}" tabindex="-1"><div class="item-title">K${i+1}. ${esc(r.text)}${requirement('required')}</div>
+        ${g.items.map((r,i)=>{
+          const c=cgCheck(g,i), noteNeeded=['NG','NA'].includes(c.status);
+          return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="${g.key}-item-${i}" tabindex="-1"><div class="item-title">${g.prefix}${i+1}. ${esc(r.text)}${requirement('required')}</div>
           ${r.desc?`<div class="item-guide">${esc(r.desc)}</div>`:''}
-          <div class="btn-group status readiness-choices" role="radiogroup" aria-label="Kesiapan lokasi ${i+1}: ${esc(r.text)}">${RD_STATUS.map((st,k)=>`<input class="btn-check" type="radio" id="readiness-${i}-${st}" name="readiness-${i}" value="${st}" data-bind="readiness" data-index="${i}" data-prop="status" ${c.status===st?'checked':''}><label class="btn btn-outline-secondary" for="readiness-${i}-${st}">${esc(r.options[k])}</label>`).join('')}</div>
-          ${noteNeeded?`<label class="field-label mt-2" for="readiness-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="readiness-note-${i}" data-bind="readiness" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
-            `<details class="note-disclosure" ${c.note?'open':''}><summary><span class="note-open">${c.note?'Lihat catatan':'Tambah catatan'}</span><span class="note-close">Tutup catatan</span></summary><input class="note form-control" data-bind="readiness" data-index="${i}" data-prop="note" value="${val(c,'note')}" aria-label="Catatan kesiapan lokasi ${i+1}" placeholder="Catatan (opsional)"></details>`}</div>`;
-        }).join('')}</div></details>`:'';
-      const sections=groups.map(([heading,start,end],gi)=>`<details class="group" data-group="installation-${gi}" ${gi===0&&!READINESS.length?'open':''}><summary><span class="group-title">${heading}</span><span class="muted group-count">(${INSTALL_ITEMS.slice(start,end).filter((_,n)=>data().checks[start+n]?.status).length}/${end-start})</span></summary><div class="group-body">${INSTALL_ITEMS.slice(start,end).map((item,n)=>{
+          ${cgIsAcc(g,r)?accessoryBlock():''}
+          <div class="btn-group status readiness-choices" role="radiogroup" aria-label="${esc(g.noun)} ${i+1}: ${esc(r.text)}">${RD_STATUS.map((st,k)=>`<input class="btn-check" type="radio" id="${g.key}-${i}-${st}" name="${g.key}-${i}" value="${st}" data-bind="choice" data-group="${g.key}" data-index="${i}" data-prop="status" ${c.status===st?'checked':''}><label class="btn btn-outline-secondary" for="${g.key}-${i}-${st}">${esc(r.options[k])}</label>`).join('')}</div>
+          ${noteNeeded?`<label class="field-label mt-2" for="${g.key}-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="${g.key}-note-${i}" data-bind="choice" data-group="${g.key}" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
+            `<details class="note-disclosure" ${c.note?'open':''}><summary><span class="note-open">${c.note?'Lihat catatan':'Tambah catatan'}</span><span class="note-close">Tutup catatan</span></summary><input class="note form-control" data-bind="choice" data-group="${g.key}" data-index="${i}" data-prop="note" value="${val(c,'note')}" aria-label="Catatan ${esc(g.noun.toLowerCase())} ${i+1}" placeholder="Catatan (opsional)"></details>`}</div>`;
+        }).join('')}</div></details>`).join('');
+      const sections=groups.map(([heading,start,end,gi])=>`<details class="group" data-group="installation-${gi}" ${gi===groups[0][3]&&!CHOICE_GROUPS.length?'open':''}><summary><span class="group-title">${heading}</span><span class="muted group-count">(${INSTALL_ITEMS.slice(start,end).filter((_,n)=>data().checks[start+n]?.status).length}/${end-start})</span></summary><div class="group-body">${INSTALL_ITEMS.slice(start,end).map((item,n)=>{
         const i=start+n, c=data().checks[i] || {}, noteNeeded=['NG','NA'].includes(c.status);
         return `<div class="row-card${!c.status&&validationTarget.key===scopeKey()&&validationTarget.steps.includes(1)?' needs-entry':''}" id="install-item-${i}" tabindex="-1"><div class="item-title">${i+1}. ${esc(INSTALL_ITEMS[i])}${requirement('required')}</div>
-          ${[3,22].includes(i)?tdsField(i,c):''}
+          ${isTds(i)?tdsField(i,c):''}
           ${i===ACC_ITEM?accessoryBlock():''}
-          ${i===5?'<div class="item-guide">Ukur dengan multimeter jika berwenang; 220 V ±10% setara 198-242 V.</div>':''}
-          <div class="btn-group status" role="radiogroup" aria-label="Pemeriksaan ${i+1}">${['OK','NG','NA'].map(choice=>`<input class="btn-check" type="radio" id="install-${i}-${choice}" name="install-${i}" value="${choice}" data-bind="install" data-index="${i}" data-prop="status" ${[3,22].includes(i)?'disabled':''} ${c.status===choice?'checked':''}><label class="btn btn-outline-secondary" for="install-${i}-${choice}">${choice}</label>`).join('')}</div>
+          ${i===VOLT_ITEM?'<div class="item-guide">Ukur dengan multimeter jika berwenang; 220 V ±10% setara 198-242 V.</div>':''}
+          <div class="btn-group status" role="radiogroup" aria-label="Pemeriksaan ${i+1}">${['OK','NG','NA'].map(choice=>`<input class="btn-check" type="radio" id="install-${i}-${choice}" name="install-${i}" value="${choice}" data-bind="install" data-index="${i}" data-prop="status" ${isTds(i)?'disabled':''} ${c.status===choice?'checked':''}><label class="btn btn-outline-secondary" for="install-${i}-${choice}">${choice}</label>`).join('')}</div>
           ${noteNeeded?`<label class="field-label mt-2" for="install-note-${i}">${c.status==='NA'?'Alasan tidak berlaku':'Temuan dan tindak lanjut'}${requirement('optional')}</label><input class="note form-control" id="install-note-${i}" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" placeholder="${c.status==='NA'?'Alasan jika perlu (opsional)':'Keterangan jika perlu (opsional)'}">`:
             `<details class="note-disclosure" ${c.note?'open':''}><summary><span class="note-open">${c.note?'Lihat catatan':'Tambah catatan'}</span><span class="note-close">Tutup catatan</span></summary><input class="note form-control" data-bind="install" data-index="${i}" data-prop="note" value="${val(c,'note')}" aria-label="Catatan pemeriksaan ${i+1}" placeholder="Catatan (opsional)"></details>`}</div>`;
       }).join('')}</div></details>`).join('');
       return {intro:`<h1>Instalasi</h1><p class="muted">${esc(UNIT_META[unitType].label)} · Pemasangan, uji fungsi, dan serah terima.</p>`,panels:[
         `${preflight()}${requiredGuide()}${riskNote()}<section class="card"><h2>Informasi service</h2>${infoFields()}${preamble()}</section>`,
-        `<div class="section-heading"><div><h2>Pemeriksaan instalasi</h2><p class="hint">Buka kelompok, lalu nilai setiap item.</p></div><span class="count-pill">${inspected+rdFilled()}/${INSTALL_ITEMS.length+READINESS.length}</span></div>
+        `<div class="section-heading"><div><h2>Pemeriksaan instalasi</h2><p class="hint">Buka kelompok, lalu nilai setiap item.</p></div><span class="count-pill">${inspected+cgFilledAll()}/${INSTALL_ITEMS.length+cgTotal()}</span></div>
         <div class="legend"><span class="ok">OK · sesuai</span><span class="ng">NG · ada temuan</span><span>NA · tidak berlaku</span></div>
-        ${ngItems.length?`<div class="status-line open"><strong>${ngItems.length} item NG tercatat:</strong><ul>${ngItems.map(({item,target})=>`<li>${esc(item)} <button class="jump-link" type="button" data-action="jump-to" data-target="${target}">Buka item</button></li>`).join('')}</ul><p class="hint mb-0">Catatan temuan dan tindak lanjut dapat ditambahkan bila perlu.</p></div>`:''}${readinessSection}${sections}
+        ${ngItems.length?`<div class="status-line open"><strong>${ngItems.length} item NG tercatat:</strong><ul>${ngItems.map(({item,target})=>`<li>${esc(item)} <button class="jump-link" type="button" data-action="jump-to" data-target="${target}">Buka item</button></li>`).join('')}</ul><p class="hint mb-0">Catatan temuan dan tindak lanjut dapat ditambahkan bila perlu.</p></div>`:''}${choiceSections}${sections}
         <section class="card"><h2>Catatan & rekomendasi lainnya${requirement('optional')}</h2><textarea class="form-control" id="notes" data-bind="notes" placeholder="Temuan, tindakan, atau pekerjaan yang masih perlu diselesaikan">${val(data(),'notes')}</textarea></section>`,
         `<div class="info">Konfirmasi hanya hasil yang sudah diperiksa dan dijelaskan kepada konsumen.</div>`]};
     }
@@ -1285,13 +1318,13 @@
       if(!raw) return null;
       const value=Number(raw); return Number.isFinite(value)&&value>=0?value:null;
     }
-    function tdsEscalation() { return mode==='installation' && tdsValue(22)!==null && tdsValue(22)>=300; }
-    function customerSignatureBlocked() { return mode==='installation' && (tdsValue(22)===null || tdsEscalation()); }
+    function tdsEscalation() { return mode==='installation' && tdsValue(TDS_OUT)!==null && tdsValue(TDS_OUT)>=300; }
+    function customerSignatureBlocked() { return mode==='installation' && (tdsValue(TDS_OUT)===null || tdsEscalation()); }
     function escalationNotice() {
-      return tdsEscalation()?'<div class="alert alert-danger escalation" role="alert"><strong>NG · TDS keluaran - perlu eskalasi</strong><p><strong>Hasil ukur keluaran unit:</strong> '+esc(tdsValue(22))+' ppm<br><strong>Batas TDS keluaran:</strong> &lt;300 ppm</p><p>Hasil ukur melebihi batas keluaran. Tidak perlu tanda tangan konsumen. Teknisi wajib menandatangani, mengunduh form, lalu mengirimkannya ke Technical Support.</p></div>':'';
+      return tdsEscalation()?'<div class="alert alert-danger escalation" role="alert"><strong>NG · TDS keluaran - perlu eskalasi</strong><p><strong>Hasil ukur keluaran unit:</strong> '+esc(tdsValue(TDS_OUT))+' ppm<br><strong>Batas TDS keluaran:</strong> &lt;300 ppm</p><p>Hasil ukur melebihi batas keluaran. Tidak perlu tanda tangan konsumen. Teknisi wajib menandatangani, mengunduh form, lalu mengirimkannya ke Technical Support.</p></div>':'';
     }
     function tdsField(i,c) {
-      const inlet=i===3, limit=inlet?500:300;
+      const inlet=i===TDS_IN, limit=inlet?500:300;
       return `<div class="measurement-field"><label class="field-label" for="tds-${i}">${inlet?'Nilai TDS (ppm / L)':'Hasil ukur TDS keluaran unit (ppm)'}${requirement('required')}</label><input class="form-control" type="number" min="0" step="any" inputmode="decimal" required id="tds-${i}" data-bind="install" data-index="${i}" data-prop="measurement" value="${val(c,'measurement')}" aria-describedby="tds-help-${i}"><p class="field-help" id="tds-help-${i}">Masukkan angka ≥0. Batas: &lt;${limit} ppm.${inlet?'':' Nilai ≥300 ppm wajib eskalasi ke Technical Support tanpa tanda tangan konsumen.'}</p><div id="tds-result-${i}" class="${tdsValue(i)===null?'text-secondary':tdsValue(i)<limit?'text-success':'text-danger'}" role="status">${tdsValue(i)===null?'Masukkan hasil ukur.':tdsValue(i)<limit?'OK · memenuhi batas TDS.':(inlet?'NG · melebihi batas TDS.':'Wajib eskalasi ke Technical Support. Tanda tangan konsumen diblokir.')}</div></div>`;
     }
     function activity() { return mode==='survey'?'survey lokasi':mode==='installation'?'instalasi':'maintenance'; }
@@ -1301,7 +1334,7 @@
     }
     function preamble() { return `<div id="preamblePreview" class="info"><strong>Pendahuluan</strong><br>${preambleText()}</div>`; }
     function installationComplete() {
-      return tdsValue(3)!==null && tdsValue(3)<500 && tdsValue(22)!==null && tdsValue(22)<300 && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status)) && READINESS.every((_,i)=>['OK','NA'].includes(rdCheck(i).status));
+      return tdsValue(TDS_IN)!==null && tdsValue(TDS_IN)<500 && tdsValue(TDS_OUT)!==null && tdsValue(TDS_OUT)<300 && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status)) && CHOICE_GROUPS.every(g=>g.items.every((_,i)=>['OK','NA'].includes(cgCheck(g,i).status)));
     }
     function closingTitle() { return mode==='survey'?'Berita Acara Hasil Survey Lokasi':mode==='installation'?'Berita Acara Serah Terima Instalasi':'Berita Acara Hasil Maintenance'; }
     function closingIntro() {
@@ -1321,9 +1354,9 @@
         if(d.followUp.length) findings+=`<p><strong>Tindakan tercatat:</strong> ${d.followUp.map(esc).join(', ')}.</p>`;
       } else if(mode==='installation') {
         const ng=INSTALL_ITEMS.map((item,i)=>({item,check:d.checks[i]||{}})).filter(x=>x.check.status==='NG');
-        const rdNg=READINESS.map((r,i)=>({r,c:rdCheck(i),label:rdLabel(i)})).filter(x=>x.c.status==='NG');
-        const na=INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status==='NA').length+READINESS.filter((_,i)=>rdCheck(i).status==='NA').length;
-        summary=`${INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status).length+rdFilled()} item diperiksa; ${ng.length+rdNg.length} NG dan ${na} NA.`;
+        const rdNg=CHOICE_GROUPS.flatMap(g=>g.items.map((r,i)=>({r,c:cgCheck(g,i),label:cgLabel(g,i)}))).filter(x=>x.c.status==='NG');
+        const na=INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status==='NA').length+CHOICE_GROUPS.reduce((n,g)=>n+g.items.filter((_,i)=>cgCheck(g,i).status==='NA').length,0);
+        summary=`${INSTALL_ITEMS.filter((_,i)=>d.checks[i]?.status).length+cgFilledAll()} item diperiksa; ${ng.length+rdNg.length} NG dan ${na} NA.`;
         legend='<strong>Arti status:</strong> OK sesuai pemeriksaan, NG ada temuan, NA tidak berlaku untuk kondisi ini.';
         findings=ng.length+rdNg.length?`<ul>${rdNg.map(({r,c,label})=>`<li><strong>${esc(r.text)}</strong>: ${esc(label)}${c.note?' · '+esc(c.note):''}</li>`).join('')}${ng.map(({item,check})=>`<li><strong>${esc(item)}</strong>: NG${check.note?' · '+esc(check.note):''}</li>`).join('')}</ul>`:'<p>Tidak ada temuan NG pada checklist instalasi.</p>';
       } else {
@@ -1527,8 +1560,8 @@
       } else if(step===1) {
         const list=mode==='installation'?INSTALL_ITEMS:MAINT_ITEMS;
         const required=mode==='maintenance'&&unitType==='ro'?list.map((item,i)=>[item,i]).filter(([item])=>!optionalRoItem(item)):list.map((item,i)=>[item,i]);
-        const filled=required.filter(([,i])=>mode==='installation'?d.checks[i]?.status:maintenanceCheck(i).before).length+(mode==='installation'?rdFilled():0);
-        label=`${filled}/${required.length+(mode==='installation'?READINESS.length:0)} item ${mode==='maintenance'&&unitType==='ro'?'wajib ':''}diperiksa`;
+        const filled=required.filter(([,i])=>mode==='installation'?d.checks[i]?.status:maintenanceCheck(i).before).length+(mode==='installation'?cgFilledAll():0);
+        label=`${filled}/${required.length+(mode==='installation'?cgTotal():0)} item ${mode==='maintenance'&&unitType==='ro'?'wajib ':''}diperiksa`;
       } else {
         const signed=roleNames().filter(([role])=>d.signatures[role]).length;
         label=`${signed}/2 tanda tangan tersimpan · ${d.statements.length||d.objection?.trim()?'berita acara dicatat':'berita acara belum dikonfirmasi'}`;
@@ -1612,16 +1645,16 @@
       if (bind==='conclusion') data().conclusion=t.value;
       if (bind==='followUp') data().followUp=t.checked ? [...new Set([...data().followUp,t.value])] : data().followUp.filter(v=>v!==t.value);
       if (bind==='statement') data().statements=t.checked ? [...new Set([...data().statements,Number(i)])] : data().statements.filter(v=>v!==Number(i));
-      if (bind==='readiness') {
-        const c=(data().readiness ||= {})[i] ||= {}; c[prop]=t.value;
+      if (bind==='choice') {
+        const gk=t.dataset.group, c=(data()[gk] ||= {})[i] ||= {}; c[prop]=t.value;
         if (prop==='status') { renderStableEditor(t); }
       }
       if (bind==='install') {
         const c=data().checks[i] ||= {}; c[prop]=t.value;
-        if(prop==='measurement' && [3,22].includes(Number(i))) {
-          const value=tdsValue(Number(i)), limit=Number(i)===3?500:300;
+        if(prop==='measurement' && isTds(Number(i))) {
+          const value=tdsValue(Number(i)), limit=Number(i)===TDS_IN?500:300;
           c.status=value===null?'':value<limit?'OK':'NG';
-          const result=$('tds-result-'+i); if(result) { result.className=value===null?'text-secondary':value<limit?'text-success':'text-danger'; result.textContent=value===null?'Masukkan hasil ukur.':value<limit?'OK · memenuhi batas TDS.':Number(i)===22?'Wajib eskalasi ke Technical Support. Tanda tangan konsumen diblokir.':'NG · melebihi batas TDS.'; }
+          const result=$('tds-result-'+i); if(result) { result.className=value===null?'text-secondary':value<limit?'text-success':'text-danger'; result.textContent=value===null?'Masukkan hasil ukur.':value<limit?'OK · memenuhi batas TDS.':Number(i)===TDS_OUT?'Wajib eskalasi ke Technical Support. Tanda tangan konsumen diblokir.':'NG · melebihi batas TDS.'; }
           document.querySelectorAll(`[name="install-${i}"]`).forEach(el=>el.checked=el.value===c.status);
         }
         if (prop==='status') { renderStableEditor(t); }
@@ -1719,17 +1752,17 @@
         <h2>Catatan & rekomendasi lainnya</h2><p>${textOrDash(data().notes).replace(/\n/g,'<br>')}</p>`;
     }
     function installationPrint() {
-      const rdRows=READINESS.length?`<tr class="group-row"><td colspan="4">Kesiapan Lokasi</td></tr>`+READINESS.map((r,i)=>{const c=rdCheck(i);
-        return `<tr><td data-label="No." class="center">K${i+1}</td><td data-label="Pemeriksaan">${esc(r.text)}</td><td data-label="Hasil" colspan="2" class="rd-result ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}"><strong>${textOrDash(rdLabel(i,c))}</strong>${c.note?'<br><span class="rd-note">'+esc(c.note)+'</span>':''}</td></tr>`;}).join('')+`<tr class="group-row"><td colspan="4">Pemeriksaan instalasi</td></tr>`:'';
+      const rdRows=CHOICE_GROUPS.map(g=>`<tr class="group-row"><td colspan="4">${esc(g.title)}</td></tr>`+g.items.map((r,i)=>{const c=cgCheck(g,i);
+        return `<tr><td data-label="No." class="center">${g.prefix}${i+1}</td><td data-label="Pemeriksaan">${esc(r.text)}${cgIsAcc(g,r)?accessoryPrint():''}</td><td data-label="Hasil" colspan="2" class="rd-result ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}"><strong>${textOrDash(cgLabel(g,i,c))}</strong>${c.note?'<br><span class="rd-note">'+esc(c.note)+'</span>':''}</td></tr>`;}).join('')).join('')+(CHOICE_GROUPS.length?`<tr class="group-row"><td colspan="4">Pemeriksaan instalasi</td></tr>`:'');
       const rows=rdRows+INSTALL_ITEMS.map((_,i)=>{const item=INSTALL_ITEMS[i], c=data().checks[i]||{};
-        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}${i===ACC_ITEM?accessoryPrint():''}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${[3,22].includes(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
-      const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length+READINESS.filter((_,i)=>rdCheck(i).status==='NG').length;
+        return `<tr><td data-label="No." class="center">${i+1}</td><td data-label="Pemeriksaan">${esc(item)}${i===ACC_ITEM?accessoryPrint():''}</td><td data-label="Hasil" class="center ${c.status==='NG'?'ng':c.status==='OK'?'ok':''}">${textOrDash(c.status)}</td><td data-label="Catatan">${isTds(i)?`Hasil ukur: ${textOrDash(c.measurement)} ppm<br>`:''}${textOrDash(c.note)}</td></tr>`;}).join('');
+      const ng=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status==='NG').length+CHOICE_GROUPS.reduce((n,g)=>n+g.items.filter((_,i)=>cgCheck(g,i).status==='NG').length,0);
       return `<h2>Checklist pemeriksaan instalasi</h2><table class="installation-table"><thead><tr><th style="width:7%">No.</th><th>Pemeriksaan</th><th style="width:10%">Hasil</th><th style="width:24%">Catatan</th></tr></thead><tbody>${rows}</tbody></table>
         ${ng?`<p class="ng">${ng} item NG tercatat. Periksa catatan dan tindak lanjut sebelum serah terima.</p>`:''}
         <h2>Catatan & rekomendasi lainnya</h2><p>${textOrDash(data().notes).replace(/\n/g,'<br>')}</p>`;
     }
     function closingPrint() {
-      if(tdsEscalation()) return `<h2>Eskalasi ke Technical Support</h2><p class="ng">Hasil ukur keluaran unit: ${esc(tdsValue(22))} ppm.<br>Batas TDS keluaran: &lt;300 ppm.<br>Status: NG, hasil ukur melebihi batas keluaran. Tanda tangan konsumen tidak diminta. Teknisi mengirim form ini sebagai bukti eskalasi. Status: perlu tindak lanjut Technical Support; belum serah terima normal.</p><h2>Pernyataan tercatat (tanpa pengesahan konsumen)</h2><p>Pernyataan ini bukan bukti serah terima selesai.</p>${STATEMENTS[mode].map((statement,i)=>`<p class="statement-print"><span class="mark">${data().statements.includes(i)?'☑':'☐'}</span>${esc(statement)}.</p>`).join('')}<h2>Catatan keberatan konsumen (bila ada)</h2><p>${textOrDash(data().objection).replace(/\n/g,'<br>')}</p>`;
+      if(tdsEscalation()) return `<h2>Eskalasi ke Technical Support</h2><p class="ng">Hasil ukur keluaran unit: ${esc(tdsValue(TDS_OUT))} ppm.<br>Batas TDS keluaran: &lt;300 ppm.<br>Status: NG, hasil ukur melebihi batas keluaran. Tanda tangan konsumen tidak diminta. Teknisi mengirim form ini sebagai bukti eskalasi. Status: perlu tindak lanjut Technical Support; belum serah terima normal.</p><h2>Pernyataan tercatat (tanpa pengesahan konsumen)</h2><p>Pernyataan ini bukan bukti serah terima selesai.</p>${STATEMENTS[mode].map((statement,i)=>`<p class="statement-print"><span class="mark">${data().statements.includes(i)?'☑':'☐'}</span>${esc(statement)}.</p>`).join('')}<h2>Catatan keberatan konsumen (bila ada)</h2><p>${textOrDash(data().objection).replace(/\n/g,'<br>')}</p>`;
       return `<h2>${closingTitle()}</h2><p>${closingIntro()} Pernyataan yang dikonfirmasi konsumen:</p>
         ${STATEMENTS[mode].map((s,i)=>`<p class="statement-print"><span class="mark">${data().statements.includes(i)?'☑':'☐'}</span>${esc(s)}.</p>`).join('')}
         <h2>Pengecualian / catatan keberatan konsumen</h2><p>${textOrDash(data().objection).replace(/\n/g,'<br>')}</p>
@@ -1753,12 +1786,12 @@
         if (!data().conclusion) add(2,'Kesimpulan survey belum dipilih.','conclusion-card');
         for(const [i,r] of Object.entries(data().rows)) if(Number(i)>=16&&r.customerProvides&&!String(r.result??'').trim()) add(1,'Material yang disiapkan konsumen perlu jumlah / hasil: '+(SURVEY_SECTIONS.flatMap(s=>s[1])[Number(i)]?.[0]||'Item '+(Number(i)+1))+'.','survey-item-'+i);
       } else if (mode==='installation') {
-        for(const i of [3,22]) {
-          const value=tdsValue(i), limit=i===3?500:300;
-          if(value===null) add(1,'TDS '+(i===3?'air masuk':'keluaran unit')+': wajib diisi angka nol atau lebih.','tds-'+i);
+        for(const i of [TDS_IN,TDS_OUT]) {
+          const value=tdsValue(i), limit=i===TDS_IN?500:300;
+          if(value===null) add(1,'TDS '+(i===TDS_IN?'air masuk':'keluaran unit')+': wajib diisi angka nol atau lebih.','tds-'+i);
           else if(data().checks[i]?.status!==(value<limit?'OK':'NG')) add(1,'Status TDS harus '+(value<limit?'OK':'NG')+' sesuai hasil ukur.','install-item-'+i);
         }
-        READINESS.forEach((r,i)=>{if(!rdCheck(i).status) add(1,'Kesiapan lokasi belum diisi: '+r.text+'.','readiness-item-'+i);});
+        CHOICE_GROUPS.forEach(g=>g.items.forEach((r,i)=>{if(!cgCheck(g,i).status) add(1,g.noun+' belum diisi: '+r.text+'.',g.key+'-item-'+i);}));
         INSTALL_ITEMS.forEach((_,i)=>{if(!data().checks[i]?.status) add(1,'Item instalasi belum diperiksa: '+INSTALL_ITEMS[i]+'.','install-item-'+i);});
       } else {
         MAINT_ITEMS.forEach((item,i)=>{
@@ -1789,9 +1822,9 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=[...(r.readiness||[]).map(x=>({...x,group:'readiness'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
-        if(mode==='installation'&&x.group==='readiness')return x.no+': '+(x.choice||'-');
+        if(mode==='installation'&&x.group==='choice')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         return n+': '+(x.result===null||x.result===''?'-':x.result);});
       const rows=[];for(let k=0;k<rec.length;k+=6)rows.push(rec.slice(k,k+6).join('  |  '));
@@ -1934,14 +1967,15 @@
       if(mode==='maintenance') items=MAINT_ITEMS.map((it,i)=>{const c=maintenanceCheck(i)||{},after=c.before==='OK'?'OK':(c.after||null);
         return {no:i+1,group:it[0],check:it[1],reference:it[2],before:c.before||null,after,measure_ppm:it[1]==='TDS'&&String(c.measure??'').trim()!==''?Number(c.measure):null,note:[c.clogged?'Filter mampet / tersumbat':'',c.beforeNote,c.afterNote].filter(Boolean).join(' | ')||null};});
       else if(mode==='installation') items=INSTALL_ITEMS.map((it,i)=>{const c=d.checks[i]||{};
-        return {no:i+1,check:it,status:c.status||null,measure_ppm:[3,22].includes(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
+        return {no:i+1,check:it,status:c.status||null,measure_ppm:isTds(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
-      const readiness=mode==='installation'?READINESS.map((r,i)=>{const c=rdCheck(i);return {no:'K'+(i+1),check:r.text,choice:rdLabel(i,c)||null,status:c.status||null,note:c.note||null};}):[];
-      const st=[...items,...readiness].map(x=>x.status||x.after||null);
+      const choiceRows=g=>mode==='installation'?g.items.map((r,i)=>{const c=cgCheck(g,i);return {no:g.prefix+(i+1),check:r.text,choice:cgLabel(g,i,c)||null,status:c.status||null,note:c.note||null};}):[];
+      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]});
+      const st=[...items,...readiness,...product].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
         {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,...(readiness.length?{readiness}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }
