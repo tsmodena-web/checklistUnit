@@ -16,6 +16,7 @@ export const FILES = {
   readinessRac: 'config/readiness-rac.json',
   productRac: 'config/product-rac.json',
   processRac: 'config/process-rac.json',
+  testRac: 'config/test-rac.json',
   equipment: 'config/equipment.json',
   projects: 'config/projects.json',
   home: 'config/home.json',
@@ -91,7 +92,7 @@ function validateAccessories(accessories, name, keys, modelList, errors) {
 export function validate(cfg) {
   const errors = [];
   const warnings = [];
-  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac, productRac, processRac } = cfg;
+  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac, productRac, processRac, testRac } = cfg;
 
   if (!units || typeof units !== 'object' || Array.isArray(units)) errors.push('units: harus object {id: {...}}');
   else {
@@ -159,7 +160,7 @@ export function validate(cfg) {
     const tds = installationRac.flatMap((g) => (g && Array.isArray(g.items) ? g.items : [])).filter((t) => /^Nilai TDS/.test(t)).length;
     if (tds !== 0 && tds !== 2) errors.push(`installation-rac: item yang diawali "Nilai TDS" harus 0 atau 2 (air masuk dan keluaran), ditemukan ${tds}`);
   }
-  // Kelompok dengan pilihan jawaban sendiri (rac): Kesiapan Lokasi (K), Kelengkapan dan Kondisi Produk (P), Proses Instalasi (I).
+  // Kelompok dengan pilihan jawaban sendiri (rac): Kesiapan Lokasi (K), Kelengkapan dan Kondisi Produk (P), Proses Instalasi (I), Uji fungsi (U).
   // Pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
   const validateChoiceGroup = (list, name) => {
   if (!Array.isArray(list) || !list.length) errors.push(`${name}: harus array [{text, desc?, options}], minimal 1`);
@@ -179,6 +180,7 @@ export function validate(cfg) {
   validateChoiceGroup(readinessRac, 'readiness-rac');
   validateChoiceGroup(productRac, 'product-rac');
   validateChoiceGroup(processRac, 'process-rac');
+  validateChoiceGroup(testRac, 'test-rac');
   // Tabel aksesori rac menempel pada item "Kelengkapan aksesori" di product-rac.
   if (Array.isArray(productRac) && !productRac.some((r) => r && typeof r.text === 'string' && /^Kelengkapan aksesori/i.test(r.text))) warnings.push('product-rac: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form');
   const racKeys = [];
@@ -312,6 +314,7 @@ export function render(cfg, template) {
     '/*@@RAC_READINESS@@*/': jsLit(normChoice(cfg.readinessRac)),
     '/*@@RAC_PRODUCT@@*/': jsLit(normChoice(cfg.productRac)),
     '/*@@RAC_PROCESS@@*/': jsLit(normChoice(cfg.processRac)),
+    '/*@@RAC_TEST@@*/': jsLit(normChoice(cfg.testRac)),
     '/*@@RAC_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessoriesRac)),
     '/*@@RAC_MODELS@@*/': jsLit(cfg.modelsRac.map((m) => ({ label: m.label.trim(), key: m.key }))),
     '/*@@PROJECTS@@*/': jsLit(cfg.projects),

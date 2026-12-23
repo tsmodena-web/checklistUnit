@@ -1,17 +1,5 @@
 [
   {
-    "group": "Pemasangan & uji fungsi",
-    "items": [
-      "Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan",
-      "Pipa, fitting & filter terpasang kuat",
-      "Tidak ada kebocoran",
-      "Semua tombol & fitur berfungsi normal",
-      "Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)",
-      "Semua part elektrik berfungsi normal (bunyi & getaran normal)",
-      "Kebersihan lokasi setelah instalasi"
-    ]
-  },
-  {
     "group": "Penjelasan penggunaan",
     "items": [
       "Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"
