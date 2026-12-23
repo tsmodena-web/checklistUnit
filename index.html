@@ -859,16 +859,17 @@
     const SURVEY_TOTAL = SURVEY_SECTIONS.reduce((n,s)=>n+s[1].length,0);
     // Instalasi: RO memakai config/installation.json; Residential Air Conditioner (rac) memakai salinan terpisah (installation-rac.json).
     // Kelompok item instalasi rac datang dari config: [{group, items}]. RO tetap daftar teks datar.
-    const RAC_INSTALL_GROUPS = [{"group":"Pemasangan & uji fungsi","items":["Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi"]},{"group":"Penjelasan penggunaan","items":["Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]}];
+    const RAC_INSTALL_GROUPS = [{"group":"Penjelasan penggunaan","items":["Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]}];
     const INSTALL_BY_UNIT = {ro:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"], rac:RAC_INSTALL_GROUPS.flatMap(g=>g.items)};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
     // Kelompok dengan pilihan jawaban sendiri (hanya rac), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, config/readiness-rac.json),
-    // Kelengkapan dan Kondisi Produk (P, config/product-rac.json) dan Proses Instalasi (I, config/process-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
+    // Kelengkapan dan Kondisi Produk (P, config/product-rac.json) Proses Instalasi (I, config/process-rac.json) dan Uji fungsi (U, config/test-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
     // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data()[key][i] = {status, note}).
     const CHOICE_GROUPS_BY_UNIT = {ro:[], rac:[
       {key:'readiness', prefix:'K', title:'Kesiapan Lokasi', noun:'Kesiapan lokasi', items:[{"text":"Status rumah / ruangan","desc":"","options":["Siap Huni","Proses Pembangunan / Renovasi","N/A"]},{"text":"Posisi pemasangan indoor dan outdoor sudah disepakati","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kekuatan Dinding / Struktur","desc":"Dinding atau dudukan cukup kuat menahan beban unit indoor & outdoor tanpa getaran berlebih.","options":["Kuat","Rapuh","N/A"]},{"text":"Penempatan Unit Indoor","desc":"Sirkulasi udara bebas hambatan, tidak terkena sinar matahari langsung/sumber panas, arah hembusan sesuai.","options":["Ya","Tidak","N/A"]},{"text":"Penempatan Unit Outdoor","desc":"Ruang servis cukup, sirkulasi udara buang lancar, tidak terhalang tembok/benda lain.","options":["Ya","Tidak","N/A"]},{"text":"Sumber Listrik","desc":"","options":["Tersedia & Menyala","Belum Tersedia","N/A"]},{"text":"Jalur pipa","desc":"","options":["Tersedia","Tidak tersedia","N/A"]},{"text":"Jalur pembuangan air","desc":"","options":["Tersedia","Tidak tersedia","N/A"]}]},
       {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:[{"text":"Kesesuaian Tipe & Kapasitas","desc":"Model indoor, outdoor, dan kapasitas PK sesuai pesanan/dokumen.","options":["Ya","Tidak","N/A"]},{"text":"Box utuh/tidak sobek/berlubang/basah/penyok","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tampilan unit Indoor dan Outdoor bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kelengkapan aksesori sesuai model unit","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Material Instalasi","desc":"Pipa tembaga sesuai spesifikasi 0.5 - 1.5 PK (3/8\" x 1/4\", Thickness min 0.6 mm), kabel koneksi SNI 3 x 1.5 mm, selang drain, dan bracket outdoor sesuai standar.","options":["Ya","Tidak","N/A"]}]},
-      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:[{"text":"Pemasangan Bracket & Indoor","desc":"Bracket terpasang kuat & rata (waterpass), unit indoor terkunci rapat pada bracket","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Unit Outdoor","desc":"Terpasang kokoh pada dudukan/bracket, posisi rata","options":["Ya","Tidak","N/A"]},{"text":"Pekerjaan Pipa Refrigeran rapi dan tidak tertekuk","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses flaring dan penyambungan pipa dilakukan dengan benar, rapi, tanpa retak, kencang.","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses vacuum selama 15 menit atau target vakum tercapai & lolos holding test (tidak naik)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Jalur Drainase","desc":"Selang drain miring turun kontinu (tidak melengkung ke atas), sambungan rapat.","options":["Ya","Tidak","N/A"]},{"text":"Koneksi Kelistrikan","desc":"Kabel power & komunikasi tersambung sesuai terminal (L, N, Ground, sinyal), baut kencang, grounding terpasang","options":["Ya","Tidak","N/A"]},{"text":"Kerapian Akhir (Finishing)","desc":"Lubang dinding ditutup rapi, area kerja dibersihkan","options":["Ya","Tidak","N/A"]}]}
+      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:[{"text":"Pemasangan Bracket & Indoor","desc":"Bracket terpasang kuat & rata (waterpass), unit indoor terkunci rapat pada bracket","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Unit Outdoor","desc":"Terpasang kokoh pada dudukan/bracket, posisi rata","options":["Ya","Tidak","N/A"]},{"text":"Pekerjaan Pipa Refrigeran rapi dan tidak tertekuk","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses flaring dan penyambungan pipa dilakukan dengan benar, rapi, tanpa retak, kencang.","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses vacuum selama 15 menit atau target vakum tercapai & lolos holding test (tidak naik)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Jalur Drainase","desc":"Selang drain miring turun kontinu (tidak melengkung ke atas), sambungan rapat.","options":["Ya","Tidak","N/A"]},{"text":"Koneksi Kelistrikan","desc":"Kabel power & komunikasi tersambung sesuai terminal (L, N, Ground, sinyal), baut kencang, grounding terpasang","options":["Ya","Tidak","N/A"]},{"text":"Kerapian Akhir (Finishing)","desc":"Lubang dinding ditutup rapi, area kerja dibersihkan","options":["Ya","Tidak","N/A"]}]},
+      {key:'test', prefix:'U', title:'Uji fungsi', noun:'Uji fungsi', items:[{"text":"Unit AC dapat menyala dengan baik","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Suhu dingin keluar dari indoor unit","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tidak ada suara bising atau getaran abnormal","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Remote berfungsi normal","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tidak ada kebocoran gas atau oli di sambungan pipa","desc":"","options":["Ya","Tidak","N/A"]}]}
     ]};
     let CHOICE_GROUPS = CHOICE_GROUPS_BY_UNIT.ro;
     const RD_STATUS = ['OK','NG','NA'];
@@ -1077,7 +1078,7 @@
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
       if(unitType==='rac') {
-        d.readiness ||= {}; d.product ||= {}; d.process ||= {};
+        d.readiness ||= {}; d.product ||= {}; d.process ||= {}; d.test ||= {};
         // Versi data rac 2: kelompok Kelengkapan dan Kondisi Produk menggantikan 3 item awal instalasi. Draft lama (tanpa v) digeser 3 posisi:
         // jawaban 3 item lama (box, tampilan, aksesori) dibuang, jawaban item lain tetap di item yang sama. Tanda tangan perlu diulang bila ada jawaban.
         if(mode==='installation' && !(d.v>=2)) {
@@ -1102,6 +1103,18 @@
           d.checks=moved;
           if(lost) { d.signatures={}; d.consent=false; }
           d.v=3;
+        }
+        // Versi data rac 4: kelompok Pemasangan & uji fungsi (7 item) diganti kelompok pilihan Uji fungsi (U, config/test-rac.json).
+        // Dari 8 item v3: indeks 7 (Penjelasan penggunaan) menjadi 0, indeks 0-6 dibuang. Tanda tangan perlu diulang bila ada jawaban yang dibuang.
+        if(mode==='installation' && d.v===3) {
+          const moved={}; let lost=false;
+          for(const [k,c] of Object.entries(d.checks)) {
+            if(Number(k)===7) moved[0]=c;
+            else if(Object.values(c||{}).some(v=>String(v??'').trim())) lost=true;
+          }
+          d.checks=moved;
+          if(lost) { d.signatures={}; d.consent=false; }
+          d.v=4;
         }
       }
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
@@ -1849,7 +1862,7 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...(r.test||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         if(mode==='installation'&&x.group==='choice')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
@@ -1997,12 +2010,12 @@
         return {no:i+1,check:it,status:c.status||null,measure_ppm:isTds(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
       const choiceRows=g=>mode==='installation'?g.items.map((r,i)=>{const c=cgCheck(g,i);return {no:g.prefix+(i+1),check:r.text,choice:cgLabel(g,i,c)||null,status:c.status||null,note:c.note||null};}):[];
-      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]});
-      const st=[...items,...readiness,...product,...proses].map(x=>x.status||x.after||null);
+      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]}), uji=choiceRows(CHOICE_GROUPS.find(g=>g.key==='test')||{items:[]});
+      const st=[...items,...readiness,...product,...proses,...uji].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
         {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),...(uji.length?{test:uji}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }

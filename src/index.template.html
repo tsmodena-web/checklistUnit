@@ -834,12 +834,13 @@
     const INSTALL_BY_UNIT = {ro:/*@@INSTALL_ITEMS@@*/, rac:RAC_INSTALL_GROUPS.flatMap(g=>g.items)};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
     // Kelompok dengan pilihan jawaban sendiri (hanya rac), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, config/readiness-rac.json),
-    // Kelengkapan dan Kondisi Produk (P, config/product-rac.json) dan Proses Instalasi (I, config/process-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
+    // Kelengkapan dan Kondisi Produk (P, config/product-rac.json) Proses Instalasi (I, config/process-rac.json) dan Uji fungsi (U, config/test-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
     // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data()[key][i] = {status, note}).
     const CHOICE_GROUPS_BY_UNIT = {ro:[], rac:[
       {key:'readiness', prefix:'K', title:'Kesiapan Lokasi', noun:'Kesiapan lokasi', items:/*@@RAC_READINESS@@*/},
       {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:/*@@RAC_PRODUCT@@*/},
-      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:/*@@RAC_PROCESS@@*/}
+      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:/*@@RAC_PROCESS@@*/},
+      {key:'test', prefix:'U', title:'Uji fungsi', noun:'Uji fungsi', items:/*@@RAC_TEST@@*/}
     ]};
     let CHOICE_GROUPS = CHOICE_GROUPS_BY_UNIT.ro;
     const RD_STATUS = ['OK','NG','NA'];
@@ -1048,7 +1049,7 @@
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
       if(unitType==='rac') {
-        d.readiness ||= {}; d.product ||= {}; d.process ||= {};
+        d.readiness ||= {}; d.product ||= {}; d.process ||= {}; d.test ||= {};
         // Versi data rac 2: kelompok Kelengkapan dan Kondisi Produk menggantikan 3 item awal instalasi. Draft lama (tanpa v) digeser 3 posisi:
         // jawaban 3 item lama (box, tampilan, aksesori) dibuang, jawaban item lain tetap di item yang sama. Tanda tangan perlu diulang bila ada jawaban.
         if(mode==='installation' && !(d.v>=2)) {
@@ -1073,6 +1074,18 @@
           d.checks=moved;
           if(lost) { d.signatures={}; d.consent=false; }
           d.v=3;
+        }
+        // Versi data rac 4: kelompok Pemasangan & uji fungsi (7 item) diganti kelompok pilihan Uji fungsi (U, config/test-rac.json).
+        // Dari 8 item v3: indeks 7 (Penjelasan penggunaan) menjadi 0, indeks 0-6 dibuang. Tanda tangan perlu diulang bila ada jawaban yang dibuang.
+        if(mode==='installation' && d.v===3) {
+          const moved={}; let lost=false;
+          for(const [k,c] of Object.entries(d.checks)) {
+            if(Number(k)===7) moved[0]=c;
+            else if(Object.values(c||{}).some(v=>String(v??'').trim())) lost=true;
+          }
+          d.checks=moved;
+          if(lost) { d.signatures={}; d.consent=false; }
+          d.v=4;
         }
       }
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
@@ -1820,7 +1833,7 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...(r.test||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         if(mode==='installation'&&x.group==='choice')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
@@ -1968,12 +1981,12 @@
         return {no:i+1,check:it,status:c.status||null,measure_ppm:isTds(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
       const choiceRows=g=>mode==='installation'?g.items.map((r,i)=>{const c=cgCheck(g,i);return {no:g.prefix+(i+1),check:r.text,choice:cgLabel(g,i,c)||null,status:c.status||null,note:c.note||null};}):[];
-      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]});
-      const st=[...items,...readiness,...product,...proses].map(x=>x.status||x.after||null);
+      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]}), uji=choiceRows(CHOICE_GROUPS.find(g=>g.key==='test')||{items:[]});
+      const st=[...items,...readiness,...product,...proses,...uji].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
         {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),...(uji.length?{test:uji}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }
