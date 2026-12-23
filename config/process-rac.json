@@ -1,0 +1,10 @@
+[
+  {"text": "Pemasangan Bracket & Indoor", "desc": "Bracket terpasang kuat & rata (waterpass), unit indoor terkunci rapat pada bracket", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Pemasangan Unit Outdoor", "desc": "Terpasang kokoh pada dudukan/bracket, posisi rata", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Pekerjaan Pipa Refrigeran rapi dan tidak tertekuk", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Proses flaring dan penyambungan pipa dilakukan dengan benar, rapi, tanpa retak, kencang.", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Proses vacuum selama 15 menit atau target vakum tercapai & lolos holding test (tidak naik)", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Pemasangan Jalur Drainase", "desc": "Selang drain miring turun kontinu (tidak melengkung ke atas), sambungan rapat.", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Koneksi Kelistrikan", "desc": "Kabel power & komunikasi tersambung sesuai terminal (L, N, Ground, sinyal), baut kencang, grounding terpasang", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Kerapian Akhir (Finishing)", "desc": "Lubang dinding ditutup rapi, area kerja dibersihkan", "options": ["Ya", "Tidak", "N/A"]}
+]
