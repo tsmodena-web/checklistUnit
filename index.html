@@ -858,14 +858,17 @@
     const SURVEY_SECTIONS = [["Kondisi lokasi & air",[["Sumber Air Baku","PAM","-","select",["PAM","Air Tanah","Campuran"]],["Penampungan","-","-","select",["Toren","GWT","Tidak ada"]],["Kondisi Penampungan","Bersih","-","select",["Bersih","Kotor","Tidak dapat diperiksa"]],["Lokasi Air Tanah / GWT","Bebas dari pencemaran air","-","select",["Pemukiman","Pantai","Industri","Tidak berlaku"]],["Tekanan","1 ~ 3","bar","number"],["pH","6.5 - 7.5","pH","number"],["Total Dissolve Solid (TDS)","<500","ppm","number"]]],["Filter tambahan",[["Alkaline Booster","konektor 1/4\"","pcs","quantity"],["Sediment","konektor 1/4\"","pcs","quantity"],["Pipa RO","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"]]],["Instalasi RO",[["Konektor Kran RO","1/2\" to 1/4\"","inch","yesno"],["Pipa RO (In & Out)","1/4\"","meter","quantity"],["Fitting \"L\" RO","1/4\"","pcs","quantity"],["Pipa Drain RO (Khusus RO 9115)","3/8\"","meter","quantity"],["Plug PVC","1/2\"","pcs","quantity"]]],["Instalasi listrik",[["Stop Kontak","Single","pcs","quantity"],["Kabel","3 x 1.5 mm","meter","quantity"]]],["Plumbing",[["Pipa PVC","1/2\"","meter","quantity"],["Sock \"T\" PVC","1/2\"","pcs","quantity"],["Sock \"L\" PVC","1/2\"","pcs","quantity"],["Sock PVC","1/2\"","pcs","quantity"],["Sock \"L\" Drat Dalam PVC","1/2\"","pcs","quantity"],["Sock PVC Drat Dalam","1/2\"","pcs","quantity"],["Dop PVC","1/2\"","pcs","quantity"],["Lem PVC","Tube","pcs","quantity"],["Clamp Pipa PVC","1/2\"","pcs","quantity"]]],["Material tambahan",[["Pelindung Pipa RO (Conduit)","20 mm","meter","quantity"],["Clip Conduit","20 mm","pcs","quantity"],["Elbow Conduit","20 mm","pcs","quantity"],["Sock Conduit","20 mm","pcs","quantity"]]],["Pekerjaan sipil",[["Bobok Titik","Tembus dinding","titik","quantity"],["Bobok Panjang","Jalur tanam pipa / kabel","meter","quantity"],["Pelubangan Plafon","Jalur pipa / kabel","titik","quantity"]]]];
     const SURVEY_TOTAL = SURVEY_SECTIONS.reduce((n,s)=>n+s[1].length,0);
     // Instalasi: RO memakai config/installation.json; Residential Air Conditioner (rac) memakai salinan terpisah (installation-rac.json).
-    const INSTALL_BY_UNIT = {ro:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"], rac:["Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]};
+    // Kelompok item instalasi rac datang dari config: [{group, items}]. RO tetap daftar teks datar.
+    const RAC_INSTALL_GROUPS = [{"group":"Pemasangan & uji fungsi","items":["Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi"]},{"group":"Penjelasan penggunaan","items":["Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"]}];
+    const INSTALL_BY_UNIT = {ro:["Box utuh/tidak sobek/berlubang/basah/penyok","Tampilan unit bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","Kelengkapan aksesori sesuai model unit (daftar di bawah)","Nilai TDS < 500 ppm / L","Saluran pembuangan tersedia","Stop kontak tersedia, Tegangan 220V ±10%","Lokasi unit kuat, rata & stabil","Tidak dekat sumber panas","Tidak terkena sinar matahari langsung","Tidak berada di outdoor tanpa proteksi","Tidak terkena percikan/genangan air","Lingkungan tidak berkadar garam tinggi","Jarak belakang minimal 25 cm","Ventilasi ruangan memadai","Bebas hama (misal: tikus, serangga)","Persiapan dan pemeriksaan sistem filtrasi sesuai prosedur model dilakukan","Pipa, fitting & filter terpasang kuat","Tidak ada kebocoran","Semua tombol & fitur berfungsi normal","Suhu air sesuai standar (Air dingin: ≤15°C, Air panas: ≥85°C)","Semua part elektrik berfungsi normal (bunyi & getaran normal)","Kebersihan lokasi setelah instalasi","Nilai TDS keluaran RO / output unit <300 ppm","Penjelasan cara penggunaan unit, tindakan yang dilakukan saat terjadi kondisi darurat dan penanganan kendala ringan"], rac:RAC_INSTALL_GROUPS.flatMap(g=>g.items)};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
-    // Kelompok dengan pilihan jawaban sendiri (hanya rac), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, config/readiness-rac.json)
-    // dan Kelengkapan dan Kondisi Produk (P, config/product-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
+    // Kelompok dengan pilihan jawaban sendiri (hanya rac), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, config/readiness-rac.json),
+    // Kelengkapan dan Kondisi Produk (P, config/product-rac.json) dan Proses Instalasi (I, config/process-rac.json). Tampil berurutan sebelum kelompok instalasi lain.
     // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data()[key][i] = {status, note}).
     const CHOICE_GROUPS_BY_UNIT = {ro:[], rac:[
       {key:'readiness', prefix:'K', title:'Kesiapan Lokasi', noun:'Kesiapan lokasi', items:[{"text":"Status rumah / ruangan","desc":"","options":["Siap Huni","Proses Pembangunan / Renovasi","N/A"]},{"text":"Posisi pemasangan indoor dan outdoor sudah disepakati","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kekuatan Dinding / Struktur","desc":"Dinding atau dudukan cukup kuat menahan beban unit indoor & outdoor tanpa getaran berlebih.","options":["Kuat","Rapuh","N/A"]},{"text":"Penempatan Unit Indoor","desc":"Sirkulasi udara bebas hambatan, tidak terkena sinar matahari langsung/sumber panas, arah hembusan sesuai.","options":["Ya","Tidak","N/A"]},{"text":"Penempatan Unit Outdoor","desc":"Ruang servis cukup, sirkulasi udara buang lancar, tidak terhalang tembok/benda lain.","options":["Ya","Tidak","N/A"]},{"text":"Sumber Listrik","desc":"","options":["Tersedia & Menyala","Belum Tersedia","N/A"]},{"text":"Jalur pipa","desc":"","options":["Tersedia","Tidak tersedia","N/A"]},{"text":"Jalur pembuangan air","desc":"","options":["Tersedia","Tidak tersedia","N/A"]}]},
-      {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:[{"text":"Kesesuaian Tipe & Kapasitas","desc":"Model indoor, outdoor, dan kapasitas PK sesuai pesanan/dokumen.","options":["Ya","Tidak","N/A"]},{"text":"Box utuh/tidak sobek/berlubang/basah/penyok","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tampilan unit Indoor dan Outdoor bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kelengkapan aksesori sesuai model unit","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Material Instalasi","desc":"Pipa tembaga sesuai spesifikasi 0.5 - 1.5 PK (3/8\" x 1/4\", Thickness min 0.6 mm), kabel koneksi SNI 3 x 1.5 mm, selang drain, dan bracket outdoor sesuai standar.","options":["Ya","Tidak","N/A"]}]}
+      {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:[{"text":"Kesesuaian Tipe & Kapasitas","desc":"Model indoor, outdoor, dan kapasitas PK sesuai pesanan/dokumen.","options":["Ya","Tidak","N/A"]},{"text":"Box utuh/tidak sobek/berlubang/basah/penyok","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Tampilan unit Indoor dan Outdoor bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Kelengkapan aksesori sesuai model unit","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Material Instalasi","desc":"Pipa tembaga sesuai spesifikasi 0.5 - 1.5 PK (3/8\" x 1/4\", Thickness min 0.6 mm), kabel koneksi SNI 3 x 1.5 mm, selang drain, dan bracket outdoor sesuai standar.","options":["Ya","Tidak","N/A"]}]},
+      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:[{"text":"Pemasangan Bracket & Indoor","desc":"Bracket terpasang kuat & rata (waterpass), unit indoor terkunci rapat pada bracket","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Unit Outdoor","desc":"Terpasang kokoh pada dudukan/bracket, posisi rata","options":["Ya","Tidak","N/A"]},{"text":"Pekerjaan Pipa Refrigeran rapi dan tidak tertekuk","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses flaring dan penyambungan pipa dilakukan dengan benar, rapi, tanpa retak, kencang.","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Proses vacuum selama 15 menit atau target vakum tercapai & lolos holding test (tidak naik)","desc":"","options":["Ya","Tidak","N/A"]},{"text":"Pemasangan Jalur Drainase","desc":"Selang drain miring turun kontinu (tidak melengkung ke atas), sambungan rapat.","options":["Ya","Tidak","N/A"]},{"text":"Koneksi Kelistrikan","desc":"Kabel power & komunikasi tersambung sesuai terminal (L, N, Ground, sinyal), baut kencang, grounding terpasang","options":["Ya","Tidak","N/A"]},{"text":"Kerapian Akhir (Finishing)","desc":"Lubang dinding ditutup rapi, area kerja dibersihkan","options":["Ya","Tidak","N/A"]}]}
     ]};
     let CHOICE_GROUPS = CHOICE_GROUPS_BY_UNIT.ro;
     const RD_STATUS = ['OK','NG','NA'];
@@ -901,7 +904,7 @@
     const ACCESSORIES_BY_UNIT = {ro:[{"model":"RO 9115","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["3/8\" PE pipe (White)",1,"meter"],["Filter connector",1,"pcs"],["Stop Keran 1/2\" ke 1/4\"",1,"pcs"],["Reducing valve",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"],["Sealing ring",1,"pcs"],["Small sealing plug",1,"pcs"],["Large sealing plug",1,"pcs"],["Pipe clamp",1,"pcs"]]},{"model":"RO 8115","items":[["1/4\" PE pipe (White)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Bracket",1,"pcs"],["Screws",2,"pcs"],["Snap ring",4,"pcs"]]},{"model":"RO 5110 TEWH","items":[["1/4\" PE pipe (White)",2,"meter"],["1/4\" PE pipe (Blue)",2,"meter"],["Filter connector",1,"pcs"],["Konektor 1/2\" ke 1/4\"",1,"pcs"],["Snap ring",4,"pcs"],["Tray Drip",1,"pcs"]]}], rac:[{"model":"RA 05","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]},{"model":"RA 09","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]},{"model":"RA 12","items":[["Remote Control",1,"pcs"],["Remote Control Holder",1,"pcs"],["Battery AAA",2,"pcs"],["Screw pendek",2,"pcs"],["Fischer + Screw panjang",5,"set"],["Nut nepel 3/8\"",1,"pcs"],["Nut nepel 1/4\"",1,"pcs"]]}]};
     let RO_ACCESSORIES = ACCESSORIES_BY_UNIT.ro;
     let ACC_ITEM = INSTALL_ITEMS.findIndex(t=>/^Kelengkapan aksesori/i.test(t));
-    // Posisi item khusus dicari lewat teks (bukan indeks tetap) karena jumlah item di depan berbeda per tipe unit: RO 3/22/5, rac 0/19/2.
+    // Posisi item khusus dicari lewat teks (bukan indeks tetap): RO 3/22/5. rac tidak punya item TDS / Stop kontak (TDS_IN undefined, VOLT_ITEM -1).
     let TDS_IN, TDS_OUT, VOLT_ITEM;
     const findItems = () => {
       const tds=INSTALL_ITEMS.map((t,i)=>/^Nilai TDS/.test(t)?i:-1).filter(i=>i>=0);
@@ -1074,10 +1077,10 @@
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
       if(unitType==='rac') {
-        d.readiness ||= {}; d.product ||= {};
+        d.readiness ||= {}; d.product ||= {}; d.process ||= {};
         // Versi data rac 2: kelompok Kelengkapan dan Kondisi Produk menggantikan 3 item awal instalasi. Draft lama (tanpa v) digeser 3 posisi:
         // jawaban 3 item lama (box, tampilan, aksesori) dibuang, jawaban item lain tetap di item yang sama. Tanda tangan perlu diulang bila ada jawaban.
-        if(mode==='installation' && d.v!==2) {
+        if(mode==='installation' && !(d.v>=2)) {
           if(!d.v) {
             const moved={}; let had=false;
             for(const [k,c] of Object.entries(d.checks)) { had=true; if(Number(k)>=3) moved[Number(k)-3]=c; }
@@ -1085,6 +1088,20 @@
             if(had) { d.signatures={}; d.consent=false; }
           }
           d.v=2;
+        }
+        // Versi data rac 3: kelompok Kesiapan utilitas, Lokasi & lingkungan, dan Pengukuran TDS keluaran dihapus.
+        // Dari 21 item v2: indeks 12-18 menjadi 0-6, indeks 20 menjadi 7, sisanya dibuang. Tanda tangan perlu diulang bila ada jawaban yang dibuang.
+        if(mode==='installation' && d.v===2) {
+          const moved={}; let lost=false;
+          for(const [k,c] of Object.entries(d.checks)) {
+            const n=Number(k);
+            if(n>=12&&n<=18) moved[n-12]=c;
+            else if(n===20) moved[7]=c;
+            else if(Object.values(c||{}).some(v=>String(v??'').trim())) lost=true;
+          }
+          d.checks=moved;
+          if(lost) { d.signatures={}; d.consent=false; }
+          d.v=3;
         }
       }
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
@@ -1108,12 +1125,20 @@
     const cgIsAcc = (g,r) => g.key==='product' && /^Kelengkapan aksesori/i.test(r.text);
     const requirement = kind => `<span class="requirement ${kind}">${kind==='required'?'Wajib':kind==='conditional'?'Kondisional':'Opsional'}</span>`;
     const optionalRoItem = item => unitType==='ro' && item[0]==='Filter' && item[1].includes('(Optional)');
+    // Alat instalasi yang terkait item tertentu hanya disebut bila itemnya ada di form tipe unit ini.
+    function toolNeeded(tool) {
+      if(mode!=='installation') return true;
+      if(/^TDS meter/.test(tool)) return TDS_IN!==undefined;
+      if(/^Multimeter/.test(tool)) return VOLT_ITEM>=0;
+      if(/^Meteran untuk jarak belakang/.test(tool)) return INSTALL_ITEMS.some(t=>/^Jarak belakang/.test(t));
+      return true;
+    }
     function preflight() {
       const m=mode==='maintenance' ?
         {title:'Maintenance',tools:UNIT_META[unitType].prep,note:unitType==='ro'?'Susunan filter mengikuti model unit. Jika kondisi sebelum OK, hasil sesudah otomatis OK. Temuan NG tetap perlu tindakan dan hasil cek ulang; pilih Ganti hanya bila filter benar-benar diganti. Filter opsional diisi jika terpasang.':'Jika kondisi sebelum OK, hasil sesudah otomatis OK. Untuk item NG, catat tindakan dan hasil cek ulang; item yang tidak berlaku dapat diberi NA.'}:FORM_META[mode];
       return `<div class="preflight"><h2><i class="bi bi-backpack2 me-2" aria-hidden="true"></i>Persiapan ${esc(m.title.toLowerCase())}</h2>
         <p>Siapkan alat berikut sebelum pemeriksaan.</p>
-        <ul class="preflight-list">${m.tools.map(tool=>`<li><i class="bi bi-check-circle" aria-hidden="true"></i><span>${esc(tool)}</span></li>`).join('')}</ul>
+        <ul class="preflight-list">${m.tools.filter(toolNeeded).map(tool=>`<li><i class="bi bi-check-circle" aria-hidden="true"></i><span>${esc(tool)}</span></li>`).join('')}</ul>
         <p class="mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>${esc(m.note)}</p></div>`;
     }
     function requiredGuide() {
@@ -1274,10 +1299,11 @@
     const RISK_URL="https://tsmodena-web.github.io/PersetujuanPemasangan/";
     function riskNote() { return RISK_URL?`<div class="info risk-note">Kondisi pemasangan berisiko? <a href="${esc(RISK_URL)}" target="_blank" rel="noopener noreferrer">Buka Form Persetujuan Pemasangan</a></div>`:''; }
     function renderInstallation() {
-      // Rentang kelompok relatif terhadap item TDS air masuk (RO: 3; rac: 0 karena kelompok "Kondisi awal & kelengkapan" diganti kelompok Produk).
+      // RO: rentang kelompok relatif terhadap item TDS air masuk. rac: rentang dihitung dari panjang tiap kelompok di config.
       const b=TDS_IN;
-      const groups=[
-        ...(b>0?[['Kondisi awal & kelengkapan',0,b,0]]:[]), ['Kesiapan utilitas',b,b+3,1],
+      let next=0;
+      const groups=unitType==='rac'?RAC_INSTALL_GROUPS.map((g,k)=>[esc(g.group),next,next+=g.items.length,k]):[
+        ['Kondisi awal & kelengkapan',0,b,0], ['Kesiapan utilitas',b,b+3,1],
         ['Lokasi & lingkungan',b+3,b+12,2], ['Pemasangan & uji fungsi',b+12,b+19,3], ['Pengukuran TDS keluaran',b+19,b+20,4], ['Penjelasan penggunaan',b+20,b+21,5]
       ];
       const inspected=INSTALL_ITEMS.filter((_,i)=>data().checks[i]?.status).length;
@@ -1319,7 +1345,7 @@
       const value=Number(raw); return Number.isFinite(value)&&value>=0?value:null;
     }
     function tdsEscalation() { return mode==='installation' && tdsValue(TDS_OUT)!==null && tdsValue(TDS_OUT)>=300; }
-    function customerSignatureBlocked() { return mode==='installation' && (tdsValue(TDS_OUT)===null || tdsEscalation()); }
+    function customerSignatureBlocked() { return mode==='installation' && TDS_OUT!==undefined && (tdsValue(TDS_OUT)===null || tdsEscalation()); }
     function escalationNotice() {
       return tdsEscalation()?'<div class="alert alert-danger escalation" role="alert"><strong>NG · TDS keluaran - perlu eskalasi</strong><p><strong>Hasil ukur keluaran unit:</strong> '+esc(tdsValue(TDS_OUT))+' ppm<br><strong>Batas TDS keluaran:</strong> &lt;300 ppm</p><p>Hasil ukur melebihi batas keluaran. Tidak perlu tanda tangan konsumen. Teknisi wajib menandatangani, mengunduh form, lalu mengirimkannya ke Technical Support.</p></div>':'';
     }
@@ -1334,7 +1360,8 @@
     }
     function preamble() { return `<div id="preamblePreview" class="info"><strong>Pendahuluan</strong><br>${preambleText()}</div>`; }
     function installationComplete() {
-      return tdsValue(TDS_IN)!==null && tdsValue(TDS_IN)<500 && tdsValue(TDS_OUT)!==null && tdsValue(TDS_OUT)<300 && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status)) && CHOICE_GROUPS.every(g=>g.items.every((_,i)=>['OK','NA'].includes(cgCheck(g,i).status)));
+      const tdsOk=TDS_IN===undefined || (tdsValue(TDS_IN)!==null && tdsValue(TDS_IN)<500 && tdsValue(TDS_OUT)!==null && tdsValue(TDS_OUT)<300);
+      return tdsOk && INSTALL_ITEMS.every((_,i)=>['OK','NA'].includes(data().checks[i]?.status)) && CHOICE_GROUPS.every(g=>g.items.every((_,i)=>['OK','NA'].includes(cgCheck(g,i).status)));
     }
     function closingTitle() { return mode==='survey'?'Berita Acara Hasil Survey Lokasi':mode==='installation'?'Berita Acara Serah Terima Instalasi':'Berita Acara Hasil Maintenance'; }
     function closingIntro() {
@@ -1786,7 +1813,7 @@
         if (!data().conclusion) add(2,'Kesimpulan survey belum dipilih.','conclusion-card');
         for(const [i,r] of Object.entries(data().rows)) if(Number(i)>=16&&r.customerProvides&&!String(r.result??'').trim()) add(1,'Material yang disiapkan konsumen perlu jumlah / hasil: '+(SURVEY_SECTIONS.flatMap(s=>s[1])[Number(i)]?.[0]||'Item '+(Number(i)+1))+'.','survey-item-'+i);
       } else if (mode==='installation') {
-        for(const i of [TDS_IN,TDS_OUT]) {
+        for(const i of TDS_IN===undefined?[]:[TDS_IN,TDS_OUT]) {
           const value=tdsValue(i), limit=i===TDS_IN?500:300;
           if(value===null) add(1,'TDS '+(i===TDS_IN?'air masuk':'keluaran unit')+': wajib diisi angka nol atau lebih.','tds-'+i);
           else if(data().checks[i]?.status!==(value<limit?'OK':'NG')) add(1,'Status TDS harus '+(value<limit?'OK':'NG')+' sesuai hasil ukur.','install-item-'+i);
@@ -1822,7 +1849,7 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         if(mode==='installation'&&x.group==='choice')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
@@ -1970,12 +1997,12 @@
         return {no:i+1,check:it,status:c.status||null,measure_ppm:isTds(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
       const choiceRows=g=>mode==='installation'?g.items.map((r,i)=>{const c=cgCheck(g,i);return {no:g.prefix+(i+1),check:r.text,choice:cgLabel(g,i,c)||null,status:c.status||null,note:c.note||null};}):[];
-      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]});
-      const st=[...items,...readiness,...product].map(x=>x.status||x.after||null);
+      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]});
+      const st=[...items,...readiness,...product,...proses].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
         {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }
