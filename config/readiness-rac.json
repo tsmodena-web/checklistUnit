@@ -4,7 +4,7 @@
   {"text": "Kekuatan Dinding / Struktur", "desc": "Dinding atau dudukan cukup kuat menahan beban unit indoor & outdoor tanpa getaran berlebih.", "options": ["Kuat", "Rapuh", "N/A"]},
   {"text": "Penempatan Unit Indoor", "desc": "Sirkulasi udara bebas hambatan, tidak terkena sinar matahari langsung/sumber panas, arah hembusan sesuai.", "options": ["Ya", "Tidak", "N/A"]},
   {"text": "Penempatan Unit Outdoor", "desc": "Ruang servis cukup, sirkulasi udara buang lancar, tidak terhalang tembok/benda lain.", "options": ["Ya", "Tidak", "N/A"]},
-  {"text": "Jaringan Listrik", "options": ["Tersambung & Menyala", "Belum Tersambung", "N/A"]},
+  {"text": "Sumber Listrik", "options": ["Tersedia & Menyala", "Belum Tersedia", "N/A"]},
   {"text": "Jalur pipa", "options": ["Tersedia", "Tidak tersedia", "N/A"]},
   {"text": "Jalur pembuangan air", "options": ["Tersedia", "Tidak tersedia", "N/A"]}
 ]
