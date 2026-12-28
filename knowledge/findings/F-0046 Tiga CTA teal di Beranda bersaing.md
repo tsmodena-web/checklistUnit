@@ -19,3 +19,5 @@ tags: [finding, app/fsr, ui/warna, status/terbuka]
 **Usulan.** Jadikan satu primer, sisanya sekunder (outline). (Perubahan tampilan saja; lihat [[K-0001 Evaluasi tidak mengubah informasi]].)
 
 Terkait: [[Form Service Result]] · [[Evaluasi UI]] · [[2026-W52]]
+
+Diamati lagi: [[2026-W53]]

@@ -21,3 +21,5 @@ tags: [finding, app/fsr, ux/aksesibilitas, status/di-pr]
 **Status.** Diperbaiki di PR: https://github.com/tsmodena-web/checklistUnit/pull/3
 
 Terkait: [[Form Service Result]] · [[Evaluasi UI]] · [[2026-W48]]
+
+Diamati lagi: [[2026-W53]]
