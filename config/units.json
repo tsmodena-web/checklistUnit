@@ -23,6 +23,7 @@
   "stove_oven": {
     "label": "Kompor / Oven",
     "icon": "fire",
+    "modes": ["maintenance", "installation"],
     "prep": ["Alat pemeriksaan kebocoran gas sesuai SOP","Meteran untuk jarak dan ventilasi","Alat ukur kelistrikan/baterai bila fitur terkait"]
   },
   "dispenser": {

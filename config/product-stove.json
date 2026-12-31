@@ -1,0 +1,7 @@
+[
+  {"text": "Kesesuaian Tipe & Kapasitas", "desc": "Model indoor, outdoor, dan kapasitas PK sesuai pesanan/dokumen.", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Box utuh/tidak sobek/berlubang/basah/penyok", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Tampilan unit Indoor dan Outdoor bebas defect (lecet, patah, penyok, karat, cat mengelupas, sobek, bending, perubahan warna, celah, miring, longgar)", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Kelengkapan aksesori sesuai model unit", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Material Instalasi", "desc": "Pipa tembaga sesuai spesifikasi 0.5 - 1.5 PK (3/8\" x 1/4\", Thickness min 0.6 mm), kabel koneksi SNI 3 x 1.5 mm, selang drain, dan bracket outdoor sesuai standar.", "options": ["Ya", "Tidak", "N/A"]}
+]

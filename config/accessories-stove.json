@@ -1,0 +1,38 @@
+[
+  {
+    "model": "RA 05",
+    "items": [
+      ["Remote Control",1,"pcs"],
+      ["Remote Control Holder",1,"pcs"],
+      ["Battery AAA",2,"pcs"],
+      ["Screw pendek",2,"pcs"],
+      ["Fischer + Screw panjang",5,"set"],
+      ["Nut nepel 3/8\"",1,"pcs"],
+      ["Nut nepel 1/4\"",1,"pcs"]
+    ]
+  },
+  {
+    "model": "RA 09",
+    "items": [
+      ["Remote Control",1,"pcs"],
+      ["Remote Control Holder",1,"pcs"],
+      ["Battery AAA",2,"pcs"],
+      ["Screw pendek",2,"pcs"],
+      ["Fischer + Screw panjang",5,"set"],
+      ["Nut nepel 3/8\"",1,"pcs"],
+      ["Nut nepel 1/4\"",1,"pcs"]
+    ]
+  },
+  {
+    "model": "RA 12",
+    "items": [
+      ["Remote Control",1,"pcs"],
+      ["Remote Control Holder",1,"pcs"],
+      ["Battery AAA",2,"pcs"],
+      ["Screw pendek",2,"pcs"],
+      ["Fischer + Screw panjang",5,"set"],
+      ["Nut nepel 3/8\"",1,"pcs"],
+      ["Nut nepel 1/4\"",1,"pcs"]
+    ]
+  }
+]

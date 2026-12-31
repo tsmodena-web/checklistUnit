@@ -4,19 +4,25 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Tipe unit yang memakai "template pilihan" untuk Instalasi (asalnya Residential Air Conditioner). Tiap tipe punya
+// salinan config sendiri: config/<nama>-<suffix>.json, dibaca sebagai cfg.<nama><Suffix> (mis. readinessStove).
+// Sisanya teks yang tampil di form untuk tipe unit itu.
+export const CHOICE_UNITS = {
+  rac: { suffix: 'rac', modelPrompt: 'Pilih model RA', modelList: 'pilihan RO', unknownModel: 'Model RO belum ada dalam acuan filter.' },
+  stove_oven: { suffix: 'stove', modelPrompt: 'Pilih model unit', modelList: 'pilihan model unit', unknownModel: 'Model belum ada di pilihan.' },
+};
+const TEMPLATE_PARTS = ['installation', 'accessories', 'models', 'readiness', 'product', 'process', 'test'];
+const partKey = (part, suffix) => part + suffix[0].toUpperCase() + suffix.slice(1);
+const templateFiles = Object.fromEntries(Object.values(CHOICE_UNITS).flatMap(({ suffix }) =>
+  TEMPLATE_PARTS.map((part) => [partKey(part, suffix), `config/${part}-${suffix}.json`])));
+
 export const FILES = {
   units: 'config/units.json',
   checklists: 'config/checklists.json',
   survey: 'config/survey.json',
   installation: 'config/installation.json',
   accessories: 'config/accessories.json',
-  installationRac: 'config/installation-rac.json',
-  accessoriesRac: 'config/accessories-rac.json',
-  modelsRac: 'config/models-rac.json',
-  readinessRac: 'config/readiness-rac.json',
-  productRac: 'config/product-rac.json',
-  processRac: 'config/process-rac.json',
-  testRac: 'config/test-rac.json',
+  ...templateFiles,
   equipment: 'config/equipment.json',
   projects: 'config/projects.json',
   home: 'config/home.json',
@@ -89,10 +95,60 @@ function validateAccessories(accessories, name, keys, modelList, errors) {
   });
 }
 
+// Template pilihan (rac, stove_oven): salinan config terpisah dari RO untuk Instalasi.
+function validateChoiceUnit(cfg, unitId, suffix, errors, warnings) {
+  const part = (p) => cfg[partKey(p, suffix)];
+  const installation = part('installation'), accessories = part('accessories'), models = part('models'), product = part('product');
+  const unit = cfg.units && cfg.units[unitId];
+  if (unit && !(Array.isArray(unit.modes) && unit.modes.includes('installation'))) errors.push(`units.${unitId}.modes harus memuat "installation"`);
+  if (!Array.isArray(installation) || !installation.length) errors.push(`installation-${suffix}: harus array kelompok [{group, items}], minimal 1`);
+  else {
+    installation.forEach((g, i) => {
+      const w = `installation-${suffix}[${i}]`;
+      if (!g || typeof g !== 'object' || Array.isArray(g)) { errors.push(`${w}: harus object {group, items}`); return; }
+      if (!isStr(g.group)) errors.push(`${w}.group kosong`);
+      if (!Array.isArray(g.items) || !g.items.length || !g.items.every(isStr)) errors.push(`${w}.items harus array teks, minimal 1, tanpa teks kosong`);
+    });
+    // TDS opsional. Bila dipakai harus sepasang (air masuk dan keluaran); logika mencarinya lewat teks.
+    const tds = installation.flatMap((g) => (g && Array.isArray(g.items) ? g.items : [])).filter((t) => /^Nilai TDS/.test(t)).length;
+    if (tds !== 0 && tds !== 2) errors.push(`installation-${suffix}: item yang diawali "Nilai TDS" harus 0 atau 2 (air masuk dan keluaran), ditemukan ${tds}`);
+  }
+  // Kelompok dengan pilihan jawaban sendiri: Kesiapan Lokasi (K), Kelengkapan dan Kondisi Produk (P), Proses Instalasi (I), Uji fungsi (U).
+  // Pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
+  for (const p of ['readiness', 'product', 'process', 'test']) validateChoiceGroup(part(p), `${p}-${suffix}`, errors);
+  // Tabel aksesori menempel pada item "Kelengkapan aksesori" di product-<suffix>.
+  if (Array.isArray(product) && !product.some((r) => r && typeof r.text === 'string' && /^Kelengkapan aksesori/i.test(r.text))) warnings.push(`product-${suffix}: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form`);
+  const keys = [];
+  if (!Array.isArray(models) || !models.length) errors.push(`models-${suffix}: harus array [{label, key}], minimal 1`);
+  else models.forEach((m, i) => {
+    if (!m || !isStr(m.label)) errors.push(`models-${suffix}[${i}].label kosong`);
+    if (!m || !/^[A-Z0-9]+$/.test(m.key || '')) errors.push(`models-${suffix}[${i}].key harus huruf besar/angka tanpa spasi (awalan nama model tanpa spasi, mis. RO5110)`);
+    else if (keys.includes(m.key)) errors.push(`models-${suffix}[${i}].key "${m.key}" duplikat`);
+    else keys.push(m.key);
+  });
+  validateAccessories(accessories, `accessories-${suffix}`, keys, (Array.isArray(models) ? models : []).map((m) => m && m.label).join(', '), errors);
+}
+
+function validateChoiceGroup(list, name, errors) {
+  if (!Array.isArray(list) || !list.length) errors.push(`${name}: harus array [{text, desc?, options}], minimal 1`);
+  else list.forEach((r, i) => {
+    const w = `${name}[${i}]` + (r && r.text ? ` "${r.text}"` : '');
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { errors.push(`${w}: harus object {text, desc?, options}`); return; }
+    if (!isStr(r.text)) errors.push(`${w}.text kosong`);
+    if (r.desc !== undefined && typeof r.desc !== 'string') errors.push(`${w}.desc harus teks (opsional)`);
+    const o = r.options;
+    if (!Array.isArray(o) || o.length !== 3 || !o.every(isStr)) errors.push(`${w}.options harus tepat 3 teks tidak kosong [sesuai, ada temuan, "N/A"]`);
+    else {
+      if (new Set(o.map((x) => x.trim())).size !== 3) errors.push(`${w}.options tidak boleh ada yang sama`);
+      if (o[2].trim() !== 'N/A') errors.push(`${w}.options pilihan ke-3 harus "N/A"`);
+    }
+  });
+}
+
 export function validate(cfg) {
   const errors = [];
   const warnings = [];
-  const { units, checklists, survey, installation, projects, home, equipment, accessories, installationRac, accessoriesRac, modelsRac, readinessRac, productRac, processRac, testRac } = cfg;
+  const { units, checklists, survey, installation, projects, home, equipment, accessories } = cfg;
 
   if (!units || typeof units !== 'object' || Array.isArray(units)) errors.push('units: harus object {id: {...}}');
   else {
@@ -146,52 +202,7 @@ export function validate(cfg) {
   // Aksesori RO per model (form Instalasi): [{model, items: [[aksesori, qty, unit], ...]}]
   validateAccessories(accessories, 'accessories', ['RO9115', 'RO8115', 'RO8101', 'RO5110', 'RO67SUV'], 'RO 9115, RO 8115, RO 8101, RO 5110 TEWH, RO 67 SUV', errors);
 
-  // Tipe unit Residential Air Conditioner (rac): salinan terpisah dari RO untuk Instalasi.
-  if (units && units.rac && !(Array.isArray(units.rac.modes) && units.rac.modes.includes('installation'))) errors.push('units.rac.modes harus memuat "installation"');
-  if (!Array.isArray(installationRac) || !installationRac.length) errors.push('installation-rac: harus array kelompok [{group, items}], minimal 1');
-  else {
-    installationRac.forEach((g, i) => {
-      const w = `installation-rac[${i}]`;
-      if (!g || typeof g !== 'object' || Array.isArray(g)) { errors.push(`${w}: harus object {group, items}`); return; }
-      if (!isStr(g.group)) errors.push(`${w}.group kosong`);
-      if (!Array.isArray(g.items) || !g.items.length || !g.items.every(isStr)) errors.push(`${w}.items harus array teks, minimal 1, tanpa teks kosong`);
-    });
-    // TDS opsional untuk rac. Bila dipakai harus sepasang (air masuk dan keluaran); logika mencarinya lewat teks.
-    const tds = installationRac.flatMap((g) => (g && Array.isArray(g.items) ? g.items : [])).filter((t) => /^Nilai TDS/.test(t)).length;
-    if (tds !== 0 && tds !== 2) errors.push(`installation-rac: item yang diawali "Nilai TDS" harus 0 atau 2 (air masuk dan keluaran), ditemukan ${tds}`);
-  }
-  // Kelompok dengan pilihan jawaban sendiri (rac): Kesiapan Lokasi (K), Kelengkapan dan Kondisi Produk (P), Proses Instalasi (I), Uji fungsi (U).
-  // Pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
-  const validateChoiceGroup = (list, name) => {
-  if (!Array.isArray(list) || !list.length) errors.push(`${name}: harus array [{text, desc?, options}], minimal 1`);
-  else list.forEach((r, i) => {
-    const w = `${name}[${i}]` + (r && r.text ? ` "${r.text}"` : '');
-    if (!r || typeof r !== 'object' || Array.isArray(r)) { errors.push(`${w}: harus object {text, desc?, options}`); return; }
-    if (!isStr(r.text)) errors.push(`${w}.text kosong`);
-    if (r.desc !== undefined && typeof r.desc !== 'string') errors.push(`${w}.desc harus teks (opsional)`);
-    const o = r.options;
-    if (!Array.isArray(o) || o.length !== 3 || !o.every(isStr)) errors.push(`${w}.options harus tepat 3 teks tidak kosong [sesuai, ada temuan, "N/A"]`);
-    else {
-      if (new Set(o.map((x) => x.trim())).size !== 3) errors.push(`${w}.options tidak boleh ada yang sama`);
-      if (o[2].trim() !== 'N/A') errors.push(`${w}.options pilihan ke-3 harus "N/A"`);
-    }
-  });
-  };
-  validateChoiceGroup(readinessRac, 'readiness-rac');
-  validateChoiceGroup(productRac, 'product-rac');
-  validateChoiceGroup(processRac, 'process-rac');
-  validateChoiceGroup(testRac, 'test-rac');
-  // Tabel aksesori rac menempel pada item "Kelengkapan aksesori" di product-rac.
-  if (Array.isArray(productRac) && !productRac.some((r) => r && typeof r.text === 'string' && /^Kelengkapan aksesori/i.test(r.text))) warnings.push('product-rac: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form');
-  const racKeys = [];
-  if (!Array.isArray(modelsRac) || !modelsRac.length) errors.push('models-rac: harus array [{label, key}], minimal 1');
-  else modelsRac.forEach((m, i) => {
-    if (!m || !isStr(m.label)) errors.push(`models-rac[${i}].label kosong`);
-    if (!m || !/^[A-Z0-9]+$/.test(m.key || '')) errors.push(`models-rac[${i}].key harus huruf besar/angka tanpa spasi (awalan nama model tanpa spasi, mis. RO5110)`);
-    else if (racKeys.includes(m.key)) errors.push(`models-rac[${i}].key "${m.key}" duplikat`);
-    else racKeys.push(m.key);
-  });
-  validateAccessories(accessoriesRac, 'accessories-rac', racKeys, (modelsRac || []).map((m) => m && m.label).join(', '), errors);
+  for (const [unitId, { suffix }] of Object.entries(CHOICE_UNITS)) validateChoiceUnit(cfg, unitId, suffix, errors, warnings);
 
   if (!Array.isArray(projects)) errors.push('projects: harus array [{id, label}]');
   else {
@@ -303,6 +314,28 @@ function renderProjectButtons(projects) {
 const normChoice = (list) => list.map((r) => ({ text: r.text.trim(), desc: r.desc ? r.desc.trim() : '', options: r.options.map((x) => x.trim()) }));
 const normAcc = (list) => list.map((a) => ({ model: a.model.trim(), items: a.items.map(([n, q, u]) => [String(n).trim(), Number(q), String(u).trim()]) }));
 
+// Instalasi ditawarkan untuk unit yang modes-nya memuat "installation" (tanpa modes: hanya ro).
+function renderInstallUnits(units) {
+  return Object.entries(units).filter(([id, u]) => (u.modes ? u.modes.includes('installation') : id === 'ro')).map(([, u]) => esc(u.label)).join(' · ');
+}
+
+// Data template pilihan per tipe unit: {unitId: {installGroups, readiness, ..., models, accessories, teks}}.
+function choiceTemplates(cfg) {
+  return Object.fromEntries(Object.entries(CHOICE_UNITS).map(([unitId, { suffix, ...texts }]) => {
+    const part = (p) => cfg[partKey(p, suffix)];
+    return [unitId, {
+      ...texts,
+      installGroups: part('installation').map((g) => ({ group: g.group.trim(), items: g.items })),
+      readiness: normChoice(part('readiness')),
+      product: normChoice(part('product')),
+      process: normChoice(part('process')),
+      test: normChoice(part('test')),
+      models: part('models').map((m) => ({ label: m.label.trim(), key: m.key })),
+      accessories: normAcc(part('accessories')),
+    }];
+  }));
+}
+
 export function render(cfg, template) {
   const swaps = {
     '/*@@MAINT_CHECKLISTS@@*/': jsLit(cfg.checklists),
@@ -310,16 +343,11 @@ export function render(cfg, template) {
     '/*@@SURVEY_SECTIONS@@*/': jsLit(cfg.survey),
     '/*@@INSTALL_ITEMS@@*/': jsLit(cfg.installation),
     '/*@@RO_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessories)),
-    '/*@@RAC_INSTALL_GROUPS@@*/': jsLit(cfg.installationRac.map((g) => ({ group: g.group.trim(), items: g.items }))),
-    '/*@@RAC_READINESS@@*/': jsLit(normChoice(cfg.readinessRac)),
-    '/*@@RAC_PRODUCT@@*/': jsLit(normChoice(cfg.productRac)),
-    '/*@@RAC_PROCESS@@*/': jsLit(normChoice(cfg.processRac)),
-    '/*@@RAC_TEST@@*/': jsLit(normChoice(cfg.testRac)),
-    '/*@@RAC_ACCESSORIES@@*/': jsLit(normAcc(cfg.accessoriesRac)),
-    '/*@@RAC_MODELS@@*/': jsLit(cfg.modelsRac.map((m) => ({ label: m.label.trim(), key: m.key }))),
+    '/*@@UNIT_TEMPLATES@@*/': jsLit(choiceTemplates(cfg)),
     '/*@@PROJECTS@@*/': jsLit(cfg.projects),
     '/*@@PROJECT_EQUIPMENT@@*/': jsLit(cfg.equipment),
     '/*@@RISK_URL@@*/': jsLit((cfg.home.risk && cfg.home.risk.url) || ''),
+    '<!--@@INSTALL_UNITS@@-->': renderInstallUnits(cfg.units),
     '<!--@@HOME_INTRO@@-->': renderIntro(cfg.home),
     '<!--@@HOME_GUIDE@@-->': renderGuide(cfg.home),
     '<!--@@PROJECT_BUTTONS@@-->': renderProjectButtons(cfg.projects),
