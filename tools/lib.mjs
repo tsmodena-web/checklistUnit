@@ -6,15 +6,30 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Tipe unit yang memakai "template pilihan" untuk Instalasi (asalnya Residential Air Conditioner). Tiap tipe punya
 // salinan config sendiri: config/<nama>-<suffix>.json, dibaca sebagai cfg.<nama><Suffix> (mis. readinessStove).
+// `groups`: kelompok dengan pilihan jawaban sendiri, berurutan sesuai tampilan. `key` = nama data di draft & laporan,
+// `file` = config/<file>-<suffix>.json, `prefix` = awalan nomor (unik per unit).
 // Sisanya teks yang tampil di form untuk tipe unit itu.
+const choiceGroup = (key, prefix, title, noun, file = key) => ({ key, file, prefix, title, noun });
+const TEST_GROUP = choiceGroup('test', 'U', 'Uji fungsi', 'Uji fungsi');
 export const CHOICE_UNITS = {
-  rac: { suffix: 'rac', modelPrompt: 'Pilih model RA', modelList: 'pilihan RO', unknownModel: 'Model RO belum ada dalam acuan filter.' },
-  stove_oven: { suffix: 'stove', modelPrompt: 'Pilih model unit', modelList: 'pilihan model unit', unknownModel: 'Model belum ada di pilihan.' },
+  rac: { suffix: 'rac', groups: [
+    choiceGroup('readiness', 'K', 'Kesiapan Lokasi', 'Kesiapan lokasi'),
+    choiceGroup('product', 'P', 'Kelengkapan dan Kondisi Produk', 'Kelengkapan dan kondisi produk'),
+    choiceGroup('process', 'I', 'Proses Instalasi', 'Proses instalasi'),
+    TEST_GROUP,
+  ], modelPrompt: 'Pilih model RA', modelList: 'pilihan RO', unknownModel: 'Model RO belum ada dalam acuan filter.' },
+  stove_oven: { suffix: 'stove', groups: [
+    choiceGroup('readiness', 'K', 'Kesiapan Kabinet & Lokasi', 'Kesiapan kabinet & lokasi'),
+    choiceGroup('product', 'P', 'Pemeriksaan awal & Kelengkapan', 'Pemeriksaan awal & kelengkapan'),
+    choiceGroup('process', 'S', 'Pemeriksaan Keselamatan', 'Pemeriksaan keselamatan'),
+    choiceGroup('mount', 'M', 'Pemasangan Unit', 'Pemasangan unit'),
+    choiceGroup('check', 'C', 'Pemeriksaan', 'Pemeriksaan'),
+    TEST_GROUP,
+  ], freeModel: true, modelPrompt: 'Pilih model unit', modelList: 'pilihan model unit', unknownModel: 'Model belum ada di pilihan.' },
 };
-const TEMPLATE_PARTS = ['installation', 'accessories', 'models', 'readiness', 'product', 'process', 'test'];
 const partKey = (part, suffix) => part + suffix[0].toUpperCase() + suffix.slice(1);
-const templateFiles = Object.fromEntries(Object.values(CHOICE_UNITS).flatMap(({ suffix }) =>
-  TEMPLATE_PARTS.map((part) => [partKey(part, suffix), `config/${part}-${suffix}.json`])));
+const templateFiles = Object.fromEntries(Object.values(CHOICE_UNITS).flatMap(({ suffix, groups }) =>
+  ['installation', 'accessories', 'models', ...groups.map((g) => g.file)].map((part) => [partKey(part, suffix), `config/${part}-${suffix}.json`])));
 
 export const FILES = {
   units: 'config/units.json',
@@ -96,7 +111,7 @@ function validateAccessories(accessories, name, keys, modelList, errors) {
 }
 
 // Template pilihan (rac, stove_oven): salinan config terpisah dari RO untuk Instalasi.
-function validateChoiceUnit(cfg, unitId, suffix, errors, warnings) {
+function validateChoiceUnit(cfg, unitId, { suffix, groups }, errors, warnings) {
   const part = (p) => cfg[partKey(p, suffix)];
   const installation = part('installation'), accessories = part('accessories'), models = part('models'), product = part('product');
   const unit = cfg.units && cfg.units[unitId];
@@ -113,9 +128,9 @@ function validateChoiceUnit(cfg, unitId, suffix, errors, warnings) {
     const tds = installation.flatMap((g) => (g && Array.isArray(g.items) ? g.items : [])).filter((t) => /^Nilai TDS/.test(t)).length;
     if (tds !== 0 && tds !== 2) errors.push(`installation-${suffix}: item yang diawali "Nilai TDS" harus 0 atau 2 (air masuk dan keluaran), ditemukan ${tds}`);
   }
-  // Kelompok dengan pilihan jawaban sendiri: Kesiapan Lokasi (K), Kelengkapan dan Kondisi Produk (P), Proses Instalasi (I), Uji fungsi (U).
+  // Kelompok dengan pilihan jawaban sendiri (CHOICE_UNITS.groups).
   // Pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA.
-  for (const p of ['readiness', 'product', 'process', 'test']) validateChoiceGroup(part(p), `${p}-${suffix}`, errors);
+  for (const { file } of groups) validateChoiceGroup(part(file), `${file}-${suffix}`, errors);
   // Tabel aksesori menempel pada item "Kelengkapan aksesori" di product-<suffix>.
   if (Array.isArray(product) && !product.some((r) => r && typeof r.text === 'string' && /^Kelengkapan aksesori/i.test(r.text))) warnings.push(`product-${suffix}: tidak ada item yang diawali "Kelengkapan aksesori", daftar aksesori tidak akan tampil di form`);
   const keys = [];
@@ -203,7 +218,7 @@ export function validate(cfg) {
   // Aksesori RO per model (form Instalasi): [{model, items: [[aksesori, qty, unit], ...]}]
   validateAccessories(accessories, 'accessories', ['RO9115', 'RO8115', 'RO8101', 'RO5110', 'RO67SUV'], 'RO 9115, RO 8115, RO 8101, RO 5110 TEWH, RO 67 SUV', errors);
 
-  for (const [unitId, { suffix }] of Object.entries(CHOICE_UNITS)) validateChoiceUnit(cfg, unitId, suffix, errors, warnings);
+  for (const [unitId, unit] of Object.entries(CHOICE_UNITS)) validateChoiceUnit(cfg, unitId, unit, errors, warnings);
 
   if (!Array.isArray(projects)) errors.push('projects: harus array [{id, label}]');
   else {
@@ -320,17 +335,14 @@ function renderInstallUnits(units) {
   return Object.entries(units).filter(([id, u]) => (u.modes ? u.modes.includes('installation') : id === 'ro')).map(([, u]) => esc(u.label)).join(' · ');
 }
 
-// Data template pilihan per tipe unit: {unitId: {installGroups, readiness, ..., models, accessories, teks}}.
+// Data template pilihan per tipe unit: {unitId: {installGroups, groups, models, accessories, teks}}.
 function choiceTemplates(cfg) {
-  return Object.fromEntries(Object.entries(CHOICE_UNITS).map(([unitId, { suffix, ...texts }]) => {
+  return Object.fromEntries(Object.entries(CHOICE_UNITS).map(([unitId, { suffix, groups, ...texts }]) => {
     const part = (p) => cfg[partKey(p, suffix)];
     return [unitId, {
       ...texts,
       installGroups: part('installation').map((g) => ({ group: g.group.trim(), items: g.items })),
-      readiness: normChoice(part('readiness')),
-      product: normChoice(part('product')),
-      process: normChoice(part('process')),
-      test: normChoice(part('test')),
+      groups: groups.map(({ file, ...g }) => ({ ...g, items: normChoice(part(file)) })),
       models: part('models').map((m) => ({ label: m.label.trim(), key: m.key })),
       accessories: normAcc(part('accessories')),
     }];

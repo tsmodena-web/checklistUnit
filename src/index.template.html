@@ -835,15 +835,10 @@
     // Kelompok item instalasi datang dari config: [{group, items}].
     const INSTALL_BY_UNIT = {ro:/*@@INSTALL_ITEMS@@*/, ...perTemplate(t=>t.installGroups.flatMap(g=>g.items))};
     let INSTALL_ITEMS = INSTALL_BY_UNIT.ro;
-    // Kelompok dengan pilihan jawaban sendiri (template pilihan), terpisah dari INSTALL_ITEMS: Kesiapan Lokasi (K, readiness-*.json),
-    // Kelengkapan dan Kondisi Produk (P, product-*.json), Proses Instalasi (I, process-*.json) dan Uji fungsi (U, test-*.json). Tampil berurutan sebelum kelompok instalasi lain.
+    // Kelompok dengan pilihan jawaban sendiri (template pilihan), terpisah dari INSTALL_ITEMS. Daftar kelompok per tipe unit (key, awalan,
+    // judul, file config) ada di CHOICE_UNITS (tools/lib.mjs). Tampil berurutan sebelum kelompok instalasi lain.
     // Tiap item punya pilihan jawaban sendiri; pilihan ke-1 = OK, ke-2 = NG, ke-3 = NA (tersimpan di data()[key][i] = {status, note}).
-    const CHOICE_GROUPS_BY_UNIT = {ro:[], ...perTemplate(t=>[
-      {key:'readiness', prefix:'K', title:'Kesiapan Lokasi', noun:'Kesiapan lokasi', items:t.readiness},
-      {key:'product', prefix:'P', title:'Kelengkapan dan Kondisi Produk', noun:'Kelengkapan dan kondisi produk', items:t.product},
-      {key:'process', prefix:'I', title:'Proses Instalasi', noun:'Proses instalasi', items:t.process},
-      {key:'test', prefix:'U', title:'Uji fungsi', noun:'Uji fungsi', items:t.test}
-    ])};
+    const CHOICE_GROUPS_BY_UNIT = {ro:[], ...perTemplate(t=>t.groups)};
     let CHOICE_GROUPS = CHOICE_GROUPS_BY_UNIT.ro;
     const RD_STATUS = ['OK','NG','NA'];
     // Pekerjaan yang tersedia per tipe unit: field "modes" di config/units.json. Tanpa field: RO = semua, lainnya = Maintenance.
@@ -851,7 +846,7 @@
     // Template pilihan hanya berlaku untuk Instalasi; Maintenance tipe unit yang sama (mis. stove_oven) tidak terpengaruh.
     const choiceTemplate = () => mode==='installation' ? UNIT_TEMPLATES[unitType] : undefined;
     // Model unit dipilih dari daftar (bukan diketik bebas).
-    const usesModelList = () => unitType==='ro'||!!choiceTemplate();
+    const usesModelList = () => unitType==='ro'||(!!choiceTemplate()&&!choiceTemplate().freeModel);
     const REPLACEMENT_ACTION = 'Ganti Spare Part / Aksesori';
     const FOLLOW_UP = ['Perbaikan', REPLACEMENT_ACTION, 'Pembersihan', 'Penjelasan', 'Unrepairable'];
     const STANDARD_RO_FILTERS = [
@@ -1012,7 +1007,7 @@
     }
     function accessoryBlock() {
       const model=String(data().info?.model||'').trim(), acc=roAccessories(model);
-      if(!model) return `<div class="item-guide" id="accList">Pilih <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
+      if(!model) return `<div class="item-guide" id="accList">${usesModelList()?'Pilih':'Isi'} <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
       if(!acc) return `<div class="item-guide" id="accList">Daftar aksesori untuk model ${esc(model)} belum tersedia. Periksa kelengkapan sesuai isi box.</div>`;
       return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>List aksesoris</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
     }
@@ -1053,7 +1048,7 @@
       }
       d.followUp ||= []; d.statements ||= []; d.objection ||= '';
       if(choiceTemplate()) {
-        d.readiness ||= {}; d.product ||= {}; d.process ||= {}; d.test ||= {};
+        for(const g of CHOICE_GROUPS) d[g.key] ||= {};
         // Hanya rac yang punya draft lama. Draft tipe unit lain langsung berversi terbaru, tidak ikut migrasi geser indeks.
         if(unitType!=='rac') d.v ||= 4;
       }
@@ -1095,6 +1090,17 @@
           if(lost) { d.signatures={}; d.consent=false; }
           d.v=4;
         }
+      }
+      // Versi data Kompor / Oven 2 (sv): item kelompok Kesiapan, Kelengkapan, Keselamatan, dan Uji fungsi diganti sesuai checklist Kompor/Oven.
+      // Jawaban kelompok itu pada draft lama dikosongkan (info form dan Penjelasan penggunaan tetap). Tanda tangan perlu diulang bila ada jawaban yang dibuang.
+      if(mode==='installation' && unitType==='stove_oven' && d.sv!==2) {
+        let lost=false;
+        for(const key of ['readiness','product','process','test']) {
+          if(Object.values(d[key]).some(c=>Object.values(c||{}).some(v=>String(v??'').trim()))) lost=true;
+          d[key]={};
+        }
+        if(lost) { d.signatures={}; d.consent=false; }
+        d.sv=2;
       }
       const oldActions=['Ganti Suku Cadang','Ganti Suku Cadang / Aksesoris'];
       if (d.followUp.some(action=>oldActions.includes(action))) {
@@ -1841,7 +1847,7 @@
     }
     function validationBlock() {
       const r=reportData(),code=reportCode(r);
-      const rec=[...(r.readiness||[]).map(x=>({...x,group:'choice'})),...(r.product||[]).map(x=>({...x,group:'choice'})),...(r.process||[]).map(x=>({...x,group:'choice'})),...(r.test||[]).map(x=>({...x,group:'choice'})),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
+      const rec=[...CHOICE_GROUPS.flatMap(g=>(r[g.key]||[]).map(x=>({...x,group:'choice'}))),...r.items].map(x=>{const n=String(x.no).padStart(2,'0');
         if(mode==='maintenance')return n+': '+(x.before||'-')+' / '+(x.after||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
         if(mode==='installation'&&x.group==='choice')return x.no+': '+(x.choice||'-');
         if(mode==='installation')return n+': '+(x.status||'-')+(x.measure_ppm!==null?' ('+x.measure_ppm+' ppm)':'');
@@ -1989,12 +1995,12 @@
         return {no:i+1,check:it,status:c.status||null,measure_ppm:isTds(i)&&c.measurement!==undefined&&String(c.measurement).trim()!==''?Number(c.measurement):null,note:c.note||null};});
       else { let k=0; items=SURVEY_SECTIONS.flatMap(sec=>sec[1].map(it=>{const r=d.rows[k++]||{};return {no:k,section:sec[0],parameter:it[0],reference:it[1],unit:it[2]==='-'?null:it[2],result:r.result??null,customer_provides:!!r.customerProvides,note:r.note||null};})); }
       const choiceRows=g=>mode==='installation'?g.items.map((r,i)=>{const c=cgCheck(g,i);return {no:g.prefix+(i+1),check:r.text,choice:cgLabel(g,i,c)||null,status:c.status||null,note:c.note||null};}):[];
-      const readiness=choiceRows(CHOICE_GROUPS.find(g=>g.key==='readiness')||{items:[]}), product=choiceRows(CHOICE_GROUPS.find(g=>g.key==='product')||{items:[]}), proses=choiceRows(CHOICE_GROUPS.find(g=>g.key==='process')||{items:[]}), uji=choiceRows(CHOICE_GROUPS.find(g=>g.key==='test')||{items:[]});
-      const st=[...items,...readiness,...product,...proses,...uji].map(x=>x.status||x.after||null);
+      const choices=CHOICE_GROUPS.map(g=>[g.key,choiceRows(g)]).filter(([,rows])=>rows.length);
+      const st=[...items,...choices.flatMap(([,rows])=>rows)].map(x=>x.status||x.after||null);
       const summary=mode==='survey'?{total:items.length,filled:items.filter(x=>x.result!==null&&String(x.result)!=='').length}:
         {total:st.length,ok:st.filter(x=>x==='OK').length,ng:st.filter(x=>x==='NG').length,replaced:st.filter(x=>x==='Ganti').length,na:st.filter(x=>x==='NA').length,unchecked:st.filter(x=>!x).length};
       const body={schema:'fsr-report/1',mode,unit:unitType,project:projectName(),info:{wo:f.wo||null,date:f.date||null,worker:(mode==='survey'?f.surveyor:f.technician)||null,customer:f.customer||null,address:f.address||null,model:f.model||null,location:f.location||null},
-        items,...(readiness.length?{readiness}:{}),...(product.length?{product}:{}),...(proses.length?{process:proses}:{}),...(uji.length?{test:uji}:{}),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
+        items,...Object.fromEntries(choices),summary,follow_up:d.followUp||[],conclusion:d.conclusion||null,notes:d.notes||null,statements_checked:d.statements||[],objection:d.objection||null,consent:!!d.consent,
         signatures:Object.fromEntries(roleNames().map(([r])=>[r,!!d.signatures[r]])),open_issues:warnings()};
       return body;
     }
