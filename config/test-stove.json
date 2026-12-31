@@ -1,0 +1,7 @@
+[
+  {"text": "Unit AC dapat menyala dengan baik", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Suhu dingin keluar dari indoor unit", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Tidak ada suara bising atau getaran abnormal", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Remote berfungsi normal", "options": ["Ya", "Tidak", "N/A"]},
+  {"text": "Tidak ada kebocoran gas atau oli di sambungan pipa", "options": ["Ya", "Tidak", "N/A"]}
+]
