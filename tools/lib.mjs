@@ -157,6 +157,7 @@ export function validate(cfg) {
       if (!isStr(u.label)) errors.push(`units.${id}.label kosong`);
       if (!isStr(u.icon) || !ICON_RE.test(u.icon)) errors.push(`units.${id}.icon harus nama Bootstrap Icon (mis. "snow")`);
       if (!Array.isArray(u.prep) || !u.prep.every(isStr)) errors.push(`units.${id}.prep harus array teks`);
+      if (u.installPrep !== undefined && (!Array.isArray(u.installPrep) || !u.installPrep.length || !u.installPrep.every(isStr))) errors.push(`units.${id}.installPrep harus array teks (opsional; daftar Persiapan instalasi untuk unit ini)`);
       if (u.modes !== undefined && !(Array.isArray(u.modes) && u.modes.length && u.modes.every((m) => UNIT_MODES.includes(m)))) errors.push(`units.${id}.modes harus array berisi ${UNIT_MODES.join('/')} (opsional; tanpa modes = hanya Maintenance, kecuali ro)`);
     }
     if (!units.ro) errors.push('units.ro wajib ada (form Survey dan Instalasi hanya untuk RO)');

@@ -24,7 +24,8 @@
     "label": "Kompor / Oven",
     "icon": "fire",
     "modes": ["maintenance", "installation"],
-    "prep": ["Alat pemeriksaan kebocoran gas sesuai SOP","Meteran untuk jarak dan ventilasi","Alat ukur kelistrikan/baterai bila fitur terkait"]
+    "prep": ["Alat pemeriksaan kebocoran gas sesuai SOP","Meteran untuk jarak dan ventilasi","Alat ukur kelistrikan/baterai bila fitur terkait"],
+    "installPrep": ["Alat pemeriksaan kebocoran gas sesuai SOP","Meteran untuk jarak dan ventilasi","Alat ukur kelistrikan/baterai bila fitur terkait"]
   },
   "dispenser": {
     "label": "Dispenser",

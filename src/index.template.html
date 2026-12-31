@@ -1127,7 +1127,7 @@
     }
     function preflight() {
       const m=mode==='maintenance' ?
-        {title:'Maintenance',tools:UNIT_META[unitType].prep,note:unitType==='ro'?'Susunan filter mengikuti model unit. Jika kondisi sebelum OK, hasil sesudah otomatis OK. Temuan NG tetap perlu tindakan dan hasil cek ulang; pilih Ganti hanya bila filter benar-benar diganti. Filter opsional diisi jika terpasang.':'Jika kondisi sebelum OK, hasil sesudah otomatis OK. Untuk item NG, catat tindakan dan hasil cek ulang; item yang tidak berlaku dapat diberi NA.'}:FORM_META[mode];
+        {title:'Maintenance',tools:UNIT_META[unitType].prep,note:unitType==='ro'?'Susunan filter mengikuti model unit. Jika kondisi sebelum OK, hasil sesudah otomatis OK. Temuan NG tetap perlu tindakan dan hasil cek ulang; pilih Ganti hanya bila filter benar-benar diganti. Filter opsional diisi jika terpasang.':'Jika kondisi sebelum OK, hasil sesudah otomatis OK. Untuk item NG, catat tindakan dan hasil cek ulang; item yang tidak berlaku dapat diberi NA.'}:(mode==='installation'&&UNIT_META[unitType]&&UNIT_META[unitType].installPrep?{...FORM_META.installation,tools:UNIT_META[unitType].installPrep}:FORM_META[mode]);
       return `<div class="preflight"><h2><i class="bi bi-backpack2 me-2" aria-hidden="true"></i>Persiapan ${esc(m.title.toLowerCase())}</h2>
         <p>Siapkan alat berikut sebelum pemeriksaan.</p>
         <ul class="preflight-list">${m.tools.filter(toolNeeded).map(tool=>`<li><i class="bi bi-check-circle" aria-hidden="true"></i><span>${esc(tool)}</span></li>`).join('')}</ul>
