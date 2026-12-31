@@ -851,7 +851,7 @@
     // Template pilihan hanya berlaku untuk Instalasi; Maintenance tipe unit yang sama (mis. stove_oven) tidak terpengaruh.
     const choiceTemplate = () => mode==='installation' ? UNIT_TEMPLATES[unitType] : undefined;
     // Model unit dipilih dari daftar (bukan diketik bebas).
-    const usesModelList = () => unitType==='ro'||!!choiceTemplate();
+    const usesModelList = () => unitType==='ro'||(!!choiceTemplate()&&!choiceTemplate().freeModel);
     const REPLACEMENT_ACTION = 'Ganti Spare Part / Aksesori';
     const FOLLOW_UP = ['Perbaikan', REPLACEMENT_ACTION, 'Pembersihan', 'Penjelasan', 'Unrepairable'];
     const STANDARD_RO_FILTERS = [
@@ -1012,7 +1012,7 @@
     }
     function accessoryBlock() {
       const model=String(data().info?.model||'').trim(), acc=roAccessories(model);
-      if(!model) return `<div class="item-guide" id="accList">Pilih <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
+      if(!model) return `<div class="item-guide" id="accList">${usesModelList()?'Pilih':'Isi'} <strong>Model unit</strong> di Informasi service agar daftar kelengkapan aksesori tampil.</div>`;
       if(!acc) return `<div class="item-guide" id="accList">Daftar aksesori untuk model ${esc(model)} belum tersedia. Periksa kelengkapan sesuai isi box.</div>`;
       return `<div class="acc-list" id="accList"><div class="acc-head">Kelengkapan aksesori ${esc(acc.model)} <span>${acc.items.length} item</span></div><table class="acc-table"><thead><tr><th>List aksesoris</th><th class="num">Qty</th><th>Unit</th></tr></thead><tbody>${acc.items.map(([n,q,u])=>`<tr><td>${esc(n)}</td><td class="num">${esc(String(q))}</td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
     }

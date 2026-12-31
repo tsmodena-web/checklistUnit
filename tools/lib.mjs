@@ -9,7 +9,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 // Sisanya teks yang tampil di form untuk tipe unit itu.
 export const CHOICE_UNITS = {
   rac: { suffix: 'rac', modelPrompt: 'Pilih model RA', modelList: 'pilihan RO', unknownModel: 'Model RO belum ada dalam acuan filter.' },
-  stove_oven: { suffix: 'stove', modelPrompt: 'Pilih model unit', modelList: 'pilihan model unit', unknownModel: 'Model belum ada di pilihan.' },
+  stove_oven: { suffix: 'stove', freeModel: true, modelPrompt: 'Pilih model unit', modelList: 'pilihan model unit', unknownModel: 'Model belum ada di pilihan.' },
 };
 const TEMPLATE_PARTS = ['installation', 'accessories', 'models', 'readiness', 'product', 'process', 'test'];
 const partKey = (part, suffix) => part + suffix[0].toUpperCase() + suffix.slice(1);

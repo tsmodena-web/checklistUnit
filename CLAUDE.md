@@ -21,3 +21,4 @@ Form web statis MODENA Technical Support. `index.html` dibangun dari config JSON
 ## Aturan
 - Push ke `main` = langsung live di GitHub Pages. Kerja di branch dari `main` terbaru, buka PR ke `main`. Jangan buat branch dari branch PR lain.
 - Repo publik: jangan commit data konsumen, nomor HP, password, atau key.
+- Model unit Instalasi Kompor / Oven berupa isian bebas (`freeModel: true` di `CHOICE_UNITS`, tools/lib.mjs); tabel aksesori tampil bila teks model cocok dengan `models-stove.json`.
