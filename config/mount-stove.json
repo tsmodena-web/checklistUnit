@@ -1,0 +1,5 @@
+[
+  {"text": "Penempatan Unit", "options": ["OK", "NG", "N/A"]},
+  {"text": "Jarak Unit ke Dinding/Benda Lain", "options": ["OK", "NG", "N/A"]},
+  {"text": "Sirkulasi Sekitar Unit", "options": ["OK", "NG", "N/A"]}
+]

@@ -1,7 +1,8 @@
 [
-  {"text": "Unit AC dapat menyala dengan baik", "options": ["Ya", "Tidak", "N/A"]},
-  {"text": "Suhu dingin keluar dari indoor unit", "options": ["Ya", "Tidak", "N/A"]},
-  {"text": "Tidak ada suara bising atau getaran abnormal", "options": ["Ya", "Tidak", "N/A"]},
-  {"text": "Remote berfungsi normal", "options": ["Ya", "Tidak", "N/A"]},
-  {"text": "Tidak ada kebocoran gas atau oli di sambungan pipa", "options": ["Ya", "Tidak", "N/A"]}
+  {"text": "Panel kontrol/display menyala normal dan tidak menampilkan kode error.", "options": ["OK", "NG", "N/A"]},
+  {"text": "Lampu oven, timer, knob/tombol, dan indikator berfungsi (sesuai fitur model).", "options": ["OK", "NG", "N/A"]},
+  {"text": "Pintu, engsel, handle, dan seal/gasket menutup dengan baik.", "options": ["OK", "NG", "N/A"]},
+  {"text": "Untuk oven gas: burner menyala stabil, pola api normal, dan sistem pengaman api berfungsi (jika tersedia).", "options": ["OK", "NG", "N/A"]},
+  {"text": "Tidak ada suara, getaran, bau, asap, atau panas abnormal selain kondisi awal.", "options": ["OK", "NG", "N/A"]},
+  {"text": "Setelah uji fungsi, tidak ditemukan kebocoran gas (untuk unit gas) dan tidak ada indikasi gangguan listrik.", "options": ["OK", "NG", "N/A"]}
 ]

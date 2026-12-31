@@ -1,0 +1,9 @@
+[
+  {"text": "Kondisi Fisik / Exterior", "options": ["OK", "NG", "N/A"]},
+  {"text": "Pemeriksaan fungsi Ignition/Pemantik", "options": ["OK", "NG", "N/A"]},
+  {"text": "Pemeriksaan fungsi Thermocouple", "options": ["OK", "NG", "N/A"]},
+  {"text": "Burner & Area Sekitar Burner", "options": ["OK", "NG", "N/A"]},
+  {"text": "Pemeriksaan Battery", "options": ["OK", "NG", "N/A"]},
+  {"text": "Knob / Panel / Display", "options": ["OK", "NG", "N/A"]},
+  {"text": "Pintu, Kaca & Seal Oven", "options": ["OK", "NG", "N/A"]}
+]
